@@ -799,6 +799,60 @@
   .ip-switch a { padding: 3px 8px; font-size: 10px; }
 }
 
+
+/* === Balance Lab (Pro Rule Patch Workbench) === */
+.bl-kpi-strip { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; margin-bottom:14px; }
+.bl-kpi { background:var(--surface, #fff); border:1px solid var(--line); border-radius:10px; padding:11px 13px; display:flex; flex-direction:column; gap:3px; }
+.bl-kpi-label { font-size:11px; color:var(--ink-3, #78716C); font-weight:600; letter-spacing:.02em; }
+.bl-kpi-val { font-size:20px; font-weight:800; color:var(--ink, #1C1917); font-family:var(--font-mono); line-height:1.15; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
+.bl-kpi-sub { font-size:11px; color:var(--ink-2, #57534E); display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.bl-delta { font-size:11px; font-weight:700; font-family:var(--font-mono); padding:1px 6px; border-radius:999px; }
+.bl-delta.up { background:#DCFCE7; color:#15803D; }
+.bl-delta.down { background:#FEE2E2; color:#B91C1C; }
+.bl-delta.flat { background:#F5F5F4; color:#57534E; }
+.bl-badge { display:inline-flex; align-items:center; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; border:1px solid transparent; }
+.bl-badge.good { background:#DCFCE7; color:#15803D; border-color:#BBF7D0; }
+.bl-badge.warn { background:#FEF3C7; color:#B45309; border-color:#FDE68A; }
+.bl-badge.danger { background:#FEE2E2; color:#B91C1C; border-color:#FECACA; }
+.bl-badge.info { background:#DBEAFE; color:#1D4ED8; border-color:#BFDBFE; }
+
+.bl-builder { background:var(--surface, #fff); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+.bl-cat-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; border-bottom:1px solid var(--line); padding-bottom:10px; }
+.bl-cat-btn { border:1px solid var(--line); background:var(--bg); color:var(--ink-2); font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer; transition:.15s; }
+.bl-cat-btn:hover { border-color:#A8A29E; color:var(--ink); }
+.bl-cat-btn.active { background:#1C1917; color:#fff; border-color:#1C1917; }
+.bl-form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; align-items:end; }
+.bl-field { display:flex; flex-direction:column; gap:4px; }
+.bl-field label { font-size:11px; font-weight:700; color:var(--ink-2); }
+.bl-preview-bar { margin-top:11px; padding:9px 12px; background:var(--bg); border:1px dashed #D6D3D1; border-radius:8px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12px; }
+.bl-mod-chips { display:flex; gap:6px; flex-wrap:wrap; }
+.bl-chip-btn { border:1px solid var(--line); background:var(--surface, #fff); color:var(--ink); font-size:11.5px; font-weight:600; padding:5px 10px; border-radius:7px; cursor:pointer; transition:.15s; display:inline-flex; align-items:center; gap:5px; }
+.bl-chip-btn:hover { border-color:#1C1917; background:#F5F5F4; }
+.bl-chip-btn .bl-c-d { font-family:var(--font-mono); font-size:10.5px; color:#57534E; }
+
+.bl-stack { margin-top:12px; display:flex; flex-direction:column; gap:6px; }
+.bl-stack-empty { font-size:12px; color:#78716C; padding:10px 12px; background:var(--bg); border-radius:7px; border:1px solid var(--line); text-align:center; }
+.bl-patch-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 11px; background:#FAFAF9; border:1px solid var(--line); border-radius:8px; font-size:12px; }
+.bl-patch-item.disabled { opacity:.48; text-decoration:line-through; }
+.bl-patch-left { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
+.bl-patch-skill { font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:5px; background:#E7E5E4; color:#292524; flex-shrink:0; }
+.bl-patch-del { border:none; background:transparent; color:#78716C; font-size:15px; line-height:1; cursor:pointer; padding:2px 5px; border-radius:4px; }
+.bl-patch-del:hover { background:#FEE2E2; color:#B91C1C; }
+
+.bl-pillar-row { margin-bottom:10px; }
+.bl-pillar-head { display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; font-weight:600; }
+.bl-bar-track { height:9px; background:#ECE8DF; border-radius:999px; position:relative; overflow:hidden; }
+.bl-bar-base { position:absolute; top:0; left:0; height:100%; background:#A8A29E; opacity:.45; border-radius:999px; }
+.bl-bar-cur { position:absolute; top:0; left:0; height:100%; border-radius:999px; transition:width .18s ease; }
+
+.bl-score-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-top:10px; }
+.bl-sc-cell { padding:6px 8px; background:var(--bg); border:1px solid var(--line); border-radius:6px; font-size:11px; display:flex; justify-content:space-between; align-items:center; gap:4px; }
+.bl-changelog { font-family:var(--font-mono); font-size:11.5px; line-height:1.55; white-space:pre-wrap; background:#1C1917; color:#F5F5F4; padding:12px 14px; border-radius:8px; margin-top:8px; max-height:220px; overflow:auto; }
+@media (max-width: 900px) {
+  .bl-kpi-strip { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .bl-score-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+
 </style>
 </head>
 <body>
@@ -821,7 +875,7 @@
       <button class="nav-btn" data-tab="gallery">牌面评测</button>
       <button class="nav-btn" data-tab="pk">双卡对决</button>
       <button class="nav-btn" data-tab="audit">审计台账</button>
-      <button class="nav-btn" data-tab="cvelab">CVE 算盘</button>
+      <button class="nav-btn" data-tab="cvelab">调平工作台</button>
       <button class="nav-btn" data-tab="synergy">联动矩阵</button>
       <button class="nav-btn" data-tab="weights">权重实验室</button>
     </nav>
@@ -1136,8 +1190,8 @@
   <section class="tab-pane" id="tab-cvelab">
     <div class="page-head">
       <div>
-        <h1>交互式 CVE 拆解算盘（印卡前试数）</h1>
-        <p>将每张卡的常规期望拆解为 6 个可调子项，拖动滑块或点击一键改卡预设，实时对比后一将成名四条官方标尺线。</p>
+        <h1>技能动态调平工作台（Balance Lab）</h1>
+        <p>将「改时机 / 改牌量 / 改代价 / 改限制」等规则级调整直接折算为 CVE、4 大支柱、全池排位与节奏曲线变化，并支持补丁叠加与导出。</p>
       </div>
       <div class="head-badges">
         <button class="btn" id="btnCveResetOne">重置当前卡</button>
@@ -1148,10 +1202,44 @@
     <div class="toolbar">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <span style="font-weight:700;font-size:12.5px">选择试算武将：</span>
-        <select class="select" id="cveSelect" style="font-weight:700;min-width:160px"></select>
+        <select class="select" id="cveSelect" style="font-weight:700;min-width:165px"></select>
         <span id="cvePresetRow" style="display:flex;gap:6px;flex-wrap:wrap"></span>
       </div>
-      <span class="pill mono" id="cveStatusPill">基准 CVE 2.9</span>
+      <span class="pill mono" id="cveStatusPill">基准 CVE</span>
+    </div>
+
+    <!-- Real-time KPI Delta Strip -->
+    <div class="bl-kpi-strip" id="blKpiStrip"></div>
+
+    <!-- Rule Patch Simulator -->
+    <div class="bl-builder">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <div class="panel-title">规则级调平模拟器（可叠加多条改动）</div>
+          <div class="panel-desc">模拟调整发动时机、摸牌/弃牌/目标数、体力↔翻面代价或频率限制，系统自动联动 6 维 CVE 与综合评分</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11.5px;font-weight:700;color:var(--ink-2)">目标技能：</span>
+          <select class="select" id="blSkillSelect" style="font-size:12px;padding:4px 8px"></select>
+        </div>
+      </div>
+
+      <div class="bl-cat-tabs" id="blCatTabs">
+        <button class="bl-cat-btn active" data-blcat="timing">发动时机转换</button>
+        <button class="bl-cat-btn" data-blcat="quantity">牌量 / 数值微调</button>
+        <button class="bl-cat-btn" data-blcat="cost">发动代价替换</button>
+        <button class="bl-cat-btn" data-blcat="limit">频次 / 命中 / 兜底</button>
+      </div>
+
+      <div id="blCatBody"></div>
+
+      <div class="bl-stack">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--ink-2)">
+          <span id="blStackTitle">已生效补丁栈（0 条）</span>
+          <button class="btn" id="btnBlClearPatches" style="padding:3px 9px;font-size:11px">清空补丁</button>
+        </div>
+        <div id="blPatchStack"></div>
+      </div>
     </div>
 
     <div class="grid-12">
@@ -1170,14 +1258,51 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <div class="panel-title">6 维子项算盘滑块</div>
-            <div class="panel-desc">净值 = 过牌 + 额外杀 + 生存 + 控场 + 直伤 − 代价</div>
+            <div class="panel-title">6 维子项算盘微调</div>
+            <div class="panel-desc">最终值 = 原案 + 补丁栈折算 + 手动微调（可与上方规则补丁叠加）</div>
           </div>
           <span class="panel-tag">CONTROLS</span>
         </div>
         <div id="cveSliders"></div>
         <div style="margin-top:12px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:7px;font-size:11.5px;color:var(--ink-2)" id="cveFormulaBox"></div>
       </div>
+    </div>
+
+    <div class="grid-12" style="margin-top:14px">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">4 大支柱与 12 项细评动态对比</div>
+            <div class="panel-desc">浅灰条为原案基准，彩色条为调平后预测（平衡 / 机制 / 可玩 / 交互）</div>
+          </div>
+          <span class="panel-tag">PILLAR IMPACT</span>
+        </div>
+        <div id="blPillarBars"></div>
+        <div class="bl-score-grid" id="blScoreGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">6 回合节奏曲线对照</div>
+            <div class="panel-desc">虚线为原案曲线，实线为调平后曲线（直观识别前期提速或后期衰减）</div>
+          </div>
+          <span class="panel-tag">TEMPO SHIFT</span>
+        </div>
+        <div id="blTempoChart"></div>
+        <div style="margin-top:12px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:7px;font-size:11.5px;color:var(--ink-2)" id="blImpactNotes"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">调平补丁摘要（Changelog）</div>
+          <div class="panel-desc">汇总所有已启用的规则改动、CVE 变化、排名与分区跃迁，可一键复制留档</div>
+        </div>
+        <button class="btn btn-primary" id="btnBlCopyLog" style="padding:5px 12px;font-size:12px">复制调平方案</button>
+      </div>
+      <div class="bl-changelog" id="blChangelog"></div>
     </div>
   </section>
 
@@ -2469,6 +2594,335 @@ function calcPartCve(parts) {
   return parts.draw + parts.slash + parts.survive + parts.ctrl + parts.dmg - parts.cost;
 }
 
+// === Balance Lab State & Rule Engine ===
+const BL_PATCHES = {};      // genId -> [{ id, skill, cat, label, delta:{...}, scoreDelta:{...}, tempoShift:[...], note, enabled }]
+const BL_MANUAL = {};       // genId -> { draw, slash, survive, ctrl, dmg, cost } (manual offset from sliders)
+let BL_ACTIVE_CAT = "timing";
+let BL_NEXT_PID = 1;
+
+const BL_TIMINGS = [
+  { id: "prep",   label: "准备阶段",         val: 0.35, tempo: [0.3, 0.2, 0.1, 0, 0, 0],     note: "回合初无惧弃牌与乐兵压制，兑现最快" },
+  { id: "draw",   label: "摸牌阶段",         val: 0.25, tempo: [0.2, 0.2, 0.1, 0, 0, 0],     note: "较早触发，可衔接本回合出牌规划" },
+  { id: "play",   label: "出牌阶段",         val: 0.00, tempo: [0, 0, 0, 0, 0, 0],           note: "基准时机，最易配合手牌与装备节奏" },
+  { id: "discard",label: "弃牌阶段",         val: -0.45,tempo: [-0.4, -0.3, -0.1, 0, 0, 0],  note: "滞后于出牌且受乐不思蜀/弃牌门槛约束" },
+  { id: "end",    label: "结束阶段",         val: -0.25,tempo: [-0.2, -0.1, 0, 0.1, 0.1, 0], note: "当回合无法直接用于进攻，偏回合外防御" },
+  { id: "hurt",   label: "受到伤害后",       val: -0.15,tempo: [-0.3, -0.1, 0.1, 0.2, 0.2, 0.1], note: "被动触发，依赖敌方集火，方差升高" },
+  { id: "deal",   label: "造成伤害后",       val: -0.20,tempo: [-0.2, 0, 0.1, 0.2, 0.2, 0.1], note: "需命中兑现，顺风滚雪球强、逆风易白板" },
+  { id: "target", label: "成为【杀】目标时", val: -0.10,tempo: [-0.1, 0, 0.1, 0.2, 0.2, 0.1], note: "防御反制向，对手可选择绕开" },
+  { id: "dying",  label: "进入濒死时",       val: -0.60,tempo: [-0.6, -0.4, -0.1, 0.2, 0.3, 0.2], note: "低频兜底时机，平时收益滞后" }
+];
+
+const BL_COSTS = [
+  { id: "none",   label: "无代价",         cost: 0.00, surv: 0.00, tempo: 0.0,  note: "无发动门槛，稳定性最高" },
+  { id: "dis1",   label: "弃置1张牌",      cost: 0.45, surv: 0.00, tempo: -0.1, note: "常规手牌/装备消耗，易受卡手影响" },
+  { id: "dis2",   label: "弃置2张牌",      cost: 0.90, surv: 0.00, tempo: -0.3, note: "较高牌差代价，中后期容易断档" },
+  { id: "give1",  label: "交出1张手牌",    cost: 0.55, surv: -0.05,tempo: -0.1, note: "资敌代价略高于单纯弃牌" },
+  { id: "lose1",  label: "失去1点体力",    cost: 0.70, surv: -0.25,tempo: 0.2,  note: "立即压低血线，但保留下回合完整行动" },
+  { id: "dmg1",   label: "受到1点伤害",    cost: 0.65, surv: -0.20,tempo: 0.15, note: "可被护盾/减伤抵消，但触发敌方伤害技" },
+  { id: "flip",   label: "将武将牌翻面",   cost: 1.15, surv: -0.35,tempo: -0.8, note: "跳过一整个回合，极强节奏代价与高方差" },
+  { id: "shield1",label: "消耗1点护盾/蓄力",cost: 0.40, surv: -0.15,tempo: 0.0, note: "资源型软代价，需先积累标记" }
+];
+
+const BL_QUANT_TYPES = [
+  { id: "draw",   label: "摸牌数量",     unit: "张", opts: [0,1,2,3,4], perStep: { draw: 0.48 }, note: "按 1 张摸牌 ≈ 0.48 CVE 常规期望折算" },
+  { id: "discard",label: "弃牌要求",     unit: "张", opts: [0,1,2,3],   perStep: { cost: 0.45 }, note: "多弃 1 张牌相当于发动代价 +0.45 CVE" },
+  { id: "slash",  label: "额外出【杀】", unit: "次", opts: [0,1,2,3],   perStep: { slash: 0.55 }, note: "额外 1 次稳定出【杀】机会 ≈ +0.55 CVE" },
+  { id: "target", label: "指定目标数",   unit: "名", opts: [1,2,3,4],   perStep: { dmg: 0.40, ctrl: 0.15 }, note: "目标上限 +1 显著抬升爆发与群控能力" },
+  { id: "dmg",    label: "伤害加成",     unit: "点", opts: [0,1,2],     perStep: { dmg: 0.65 }, note: "直接加伤 +1（需命中兑现）≈ +0.65 CVE" },
+  { id: "charge", label: "蓄力上限",     unit: "点", opts: [2,3,4,5],   perStep: { cost: 0.22 }, note: "蓄力门槛每 +1 点，兑现周期拉长（代价 +0.22）" }
+];
+
+const BL_LIMIT_MODS = [
+  { label: "增加「每回合限一次」",   delta: { draw: -0.25, slash: -0.25, cost: 0.1 },  scoreDelta: { variance: 0.3, counterplay: 0.4, avgPower: 0.3 }, tempoShift: [-0.2,-0.2,-0.1,0,0,0], note: "有效封堵高频自循环与无限滚雪球" },
+  { label: "取消「每回合限一次」",   delta: { draw: 0.35, slash: 0.35 },               scoreDelta: { variance: -0.5, counterplay: -0.6, avgPower: -0.4 }, tempoShift: [0.3,0.4,0.4,0.3,0.2,0.2], note: "释放爆发上限，需警惕滚雪球失控" },
+  { label: "改为「限定技」",         delta: { draw: -0.4, slash: -0.3, cost: 0.3 },    scoreDelta: { avgPower: 0.4, variance: -0.3, tempo: -0.3 }, tempoShift: [-0.4,-0.3,0.2,0.4,0.3,0.0], note: "将持续输出转为一次性高光爆发" },
+  { label: "追加「无距离限制」",     delta: { slash: 0.30, ctrl: 0.15 },               scoreDelta: { ease: 0.3, counterplay: -0.2 }, tempoShift: [0.3,0.2,0.1,0,0,0], note: "破除卡距离短板，前期压制显著增强" },
+  { label: "追加「无视防具」",       delta: { dmg: 0.25 },                             scoreDelta: { counterplay: -0.2, tempo: 0.2 }, tempoShift: [0.1,0.2,0.2,0.1,0,0], note: "稳定穿透藤甲/八卦/仁王盾等防具" },
+  { label: "追加「不可被响应」",     delta: { dmg: 0.45, ctrl: 0.20 },                 scoreDelta: { counterplay: -0.6, variance: 0.3 }, tempoShift: [0.2,0.3,0.3,0.2,0.2,0.1], note: "强制命中（强命），大幅压缩对手反制空间" },
+  { label: "普杀 → 属性【杀】",      delta: { dmg: 0.20 },                             scoreDelta: { synergy: 0.2 }, tempoShift: [0.1,0.1,0.1,0.1,0.1,0], note: "克制普杀免疫并可联动铁索连环/藤甲" },
+  { label: "追加「目标由你指定」",   delta: { ctrl: 0.25 },                            scoreDelta: { wording: 0.2, ease: 0.1 }, tempoShift: [0.1,0.1,0.1,0,0,0], note: "收紧目标选择权，防止借刀反被利用" },
+  { label: "补全无合法目标兜底",     delta: {},                                        scoreDelta: { wording: 0.5, ease: 0.3 }, tempoShift: [0,0,0,0,0,0], note: "纯规则规范化，消除残局悬空结算" },
+  { label: "「蓄力值」→「蓄力点」",  delta: {},                                        scoreDelta: { wording: 0.3, ease: 0.1 }, tempoShift: [0,0,0,0,0,0], note: "统一池内术语，降低线下沟通成本" }
+];
+
+const SCORE_LABELS = {
+  avgPower: "均强", variance: "方差", tempo: "节奏",
+  lore: "契合", novelty: "新意", synergy: "协同",
+  ease: "易懂", token: "标记", wording: "措辞",
+  counterplay: "反制", team: "团队", fun: "趣味"
+};
+
+function getBlPatches(id) {
+  if (!BL_PATCHES[id]) BL_PATCHES[id] = [];
+  return BL_PATCHES[id];
+}
+function getBlManual(id) {
+  if (!BL_MANUAL[id]) BL_MANUAL[id] = { draw:0, slash:0, survive:0, ctrl:0, dmg:0, cost:0 };
+  return BL_MANUAL[id];
+}
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function computeBlEffective(g) {
+  const patches = getBlPatches(g.id).filter(p => p.enabled);
+  const manual = getBlManual(g.id);
+  const parts = {};
+  ["draw","slash","survive","ctrl","dmg","cost"].forEach(k => {
+    const pd = patches.reduce((acc, p) => acc + (p.delta[k] || 0), 0);
+    parts[k] = clamp(Number((g.cveParts[k] + pd + (manual[k] || 0)).toFixed(2)), 0, 4.5);
+  });
+  const baseCve = calcPartCve(g.cveParts);
+  const curCve = calcPartCve(parts);
+  const diffCve = curCve - baseCve;
+
+  // Dynamic scores from base scores + patch scoreDelta + gentle auto balance curve
+  const curScores = { ...g.scores };
+  patches.forEach(p => {
+    if (p.scoreDelta) {
+      Object.entries(p.scoreDelta).forEach(([sk, sv]) => {
+        if (sk in curScores) curScores[sk] = clamp(curScores[sk] + sv, 1, 10);
+      });
+    }
+  });
+  // Auto-adjust avgPower/counterplay based on distance from sweet spot (2.6–3.0 CVE)
+  const baseDist = Math.abs(baseCve - 2.8);
+  const curDist = Math.abs(curCve - 2.8);
+  curScores.avgPower = clamp(Number((curScores.avgPower + (baseDist - curDist) * 0.9).toFixed(1)), 1, 10);
+  if (diffCve > 0.3) curScores.counterplay = clamp(Number((curScores.counterplay - (diffCve - 0.3) * 0.5).toFixed(1)), 1, 10);
+  if (diffCve < -0.3) curScores.counterplay = clamp(Number((curScores.counterplay + Math.min(0.6, (-diffCve - 0.3) * 0.4)).toFixed(1)), 1, 10);
+
+  const calcP = sc => {
+    const bal = (sc.avgPower + sc.variance + sc.tempo) / 3 * 10;
+    const mech = (sc.lore + sc.novelty + sc.synergy) / 3 * 10;
+    const play = (sc.ease + sc.token + sc.wording) / 3 * 10;
+    const inter = (sc.counterplay + sc.team + sc.fun) / 3 * 10;
+    return { balance: bal, mechanics: mech, playability: play, interactivity: inter, total: (bal+mech+play+inter)/4 };
+  };
+  const baseP = calcP(g.scores);
+  const curP = calcP(curScores);
+  const curBurst = clamp(Number((g.cveBurst + diffCve * 1.15).toFixed(2)), 0.5, 9.0);
+  const curTier = curP.total >= 83.0 ? "S" : (curP.total >= 79.0 ? "A" : "B");
+  const curEnv = curCve >= 3.8 ? "超模预警区" : curCve >= 3.0 ? "现代精品区" : curCve >= 1.8 ? "界限突破区" : "偏弱低于标线";
+  const baseEnv = baseCve >= 3.8 ? "超模预警区" : baseCve >= 3.0 ? "现代精品区" : baseCve >= 1.8 ? "界限突破区" : "偏弱低于标线";
+
+  // Tempo curve
+  const baseTempo = g.tempoCurve || [7.5,7.8,8.0,7.8,7.5,7.2];
+  const curTempo = baseTempo.map((v, i) => {
+    const shift = patches.reduce((acc, p) => acc + ((p.tempoShift && p.tempoShift[i]) || 0), 0);
+    return clamp(Number((v + shift + diffCve * 0.25).toFixed(1)), 4.0, 10.0);
+  });
+
+  // Live CVE Rank inside all generals
+  const baseOrder = [...GENERALS].sort((a,b) => calcPartCve(b.cveParts) - calcPartCve(a.cveParts));
+  const baseRank = baseOrder.findIndex(x => x.id === g.id) + 1;
+  const curList = GENERALS.map(x => ({ id: x.id, v: x.id === g.id ? curCve : calcPartCve(x.cveParts) }))
+    .sort((a,b) => b.v - a.v);
+  const curRank = curList.findIndex(x => x.id === g.id) + 1;
+
+  return { parts, baseCve, curCve, diffCve, curBurst, baseP, curP, curScores, curTier, baseEnv, curEnv, baseTempo, curTempo, baseRank, curRank, patches };
+}
+
+function fmtDelta(d, digits=2) {
+  if (Math.abs(d) < 0.005) return `<span class="bl-delta flat">±0.00</span>`;
+  return `<span class="bl-delta ${d>0?'up':'down'}">${d>0?'+':''}${d.toFixed(digits)}</span>`;
+}
+function fmtPartsSummary(delta) {
+  const map = { draw:"过牌", slash:"额外杀", survive:"生存", ctrl:"控场", dmg:"直伤", cost:"代价" };
+  const out = Object.entries(delta).filter(([,v]) => Math.abs(v) >= 0.01)
+    .map(([k,v]) => `${map[k]} ${v>0?'+':''}${v.toFixed(2)}`);
+  return out.length ? out.join(" · ") : "纯文本/可玩性优化";
+}
+function envBadgeClass(env) {
+  if (env.includes("超模")) return "danger";
+  if (env.includes("现代精品")) return "info";
+  if (env.includes("界限突破")) return "good";
+  return "warn";
+}
+
+function addBlPatch(genId, patchObj) {
+  getBlPatches(genId).push({ id: BL_NEXT_PID++, enabled: true, ...patchObj });
+  renderCveLab();
+}
+
+function renderBlCatBody(g) {
+  const body = document.getElementById("blCatBody");
+  if (!body) return;
+  const skillSel = document.getElementById("blSkillSelect");
+  const curSkill = () => skillSel ? skillSel.value : (g.skills[0]?.name || "技能");
+
+  if (BL_ACTIVE_CAT === "timing") {
+    body.innerHTML = `
+      <div class="bl-form-grid">
+        <div class="bl-field">
+          <label>原发动时机</label>
+          <select class="select" id="blTimeFrom">${BL_TIMINGS.map((t,i)=>`<option value="${t.id}" ${i===2?'selected':''}>${t.label}</option>`).join("")}</select>
+        </div>
+        <div class="bl-field">
+          <label>调整为</label>
+          <select class="select" id="blTimeTo">${BL_TIMINGS.map((t,i)=>`<option value="${t.id}" ${i===3?'selected':''}>${t.label}</option>`).join("")}</select>
+        </div>
+        <div class="bl-field">
+          <label>权重系数（技能占比）</label>
+          <select class="select" id="blTimeWeight">
+            <option value="0.6">辅助副技 (×0.6)</option>
+            <option value="1.0" selected>核心主技 (×1.0)</option>
+            <option value="1.3">高频引擎技 (×1.3)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="btnAddTimingPatch">+ 添加时机改动</button>
+      </div>
+      <div class="bl-preview-bar" id="blTimingPreview"></div>`;
+    const updPrev = () => {
+      const f = BL_TIMINGS.find(t=>t.id===document.getElementById("blTimeFrom").value);
+      const t = BL_TIMINGS.find(t=>t.id===document.getElementById("blTimeTo").value);
+      const w = Number(document.getElementById("blTimeWeight").value);
+      const raw = (t.val - f.val) * w;
+      document.getElementById("blTimingPreview").innerHTML =
+        `<span>预览：<strong>${f.label} → ${t.label}</strong>（${t.note}）</span><span>预估影响：${fmtDelta(raw)} CVE</span>`;
+    };
+    ["blTimeFrom","blTimeTo","blTimeWeight"].forEach(id => document.getElementById(id).addEventListener("change", updPrev));
+    updPrev();
+    document.getElementById("btnAddTimingPatch").addEventListener("click", () => {
+      const f = BL_TIMINGS.find(t=>t.id===document.getElementById("blTimeFrom").value);
+      const t = BL_TIMINGS.find(t=>t.id===document.getElementById("blTimeTo").value);
+      const w = Number(document.getElementById("blTimeWeight").value);
+      if (f.id === t.id) return;
+      const raw = Number(((t.val - f.val) * w).toFixed(2));
+      const delta = raw >= 0 ? { draw: Number((raw * 0.6).toFixed(2)), ctrl: Number((raw * 0.4).toFixed(2)) } : { cost: Number((-raw).toFixed(2)) };
+      const tempoShift = t.tempo.map((v,i) => Number(((v - f.tempo[i]) * w).toFixed(2)));
+      addBlPatch(g.id, {
+        skill: curSkill(), cat: "时机",
+        label: `发动时机：${f.label} → ${t.label}`,
+        delta, scoreDelta: { tempo: Number((raw * 0.9).toFixed(1)), ease: t.id==="discard"?-0.1:0 },
+        tempoShift, note: t.note
+      });
+    });
+  } else if (BL_ACTIVE_CAT === "quantity") {
+    body.innerHTML = `
+      <div class="bl-form-grid">
+        <div class="bl-field">
+          <label>数值维度</label>
+          <select class="select" id="blQType">${BL_QUANT_TYPES.map(q=>`<option value="${q.id}">${q.label}</option>`).join("")}</select>
+        </div>
+        <div class="bl-field">
+          <label>原数值</label>
+          <select class="select" id="blQFrom"></select>
+        </div>
+        <div class="bl-field">
+          <label>改为</label>
+          <select class="select" id="blQTo"></select>
+        </div>
+        <button class="btn btn-primary" id="btnAddQuantPatch">+ 添加数值改动</button>
+      </div>
+      <div class="bl-preview-bar" id="blQPreview"></div>`;
+    const fillOpts = () => {
+      const qt = BL_QUANT_TYPES.find(q=>q.id===document.getElementById("blQType").value);
+      const fs = document.getElementById("blQFrom"), ts = document.getElementById("blQTo");
+      fs.innerHTML = qt.opts.map(v=>`<option value="${v}">${v}${qt.unit}</option>`).join("");
+      ts.innerHTML = qt.opts.map(v=>`<option value="${v}">${v}${qt.unit}</option>`).join("");
+      if (qt.id === "draw") { fs.value = 2; ts.value = 3; }
+      else { fs.selectedIndex = 1; ts.selectedIndex = Math.min(2, qt.opts.length-1); }
+      updQ();
+    };
+    const updQ = () => {
+      const qt = BL_QUANT_TYPES.find(q=>q.id===document.getElementById("blQType").value);
+      const step = Number(document.getElementById("blQTo").value) - Number(document.getElementById("blQFrom").value);
+      const delta = {};
+      Object.entries(qt.perStep).forEach(([k,v]) => delta[k] = Number((v * step).toFixed(2)));
+      const net = (delta.draw||0)+(delta.slash||0)+(delta.survive||0)+(delta.ctrl||0)+(delta.dmg||0)-(delta.cost||0);
+      document.getElementById("blQPreview").innerHTML =
+        `<span>预览：<strong>${qt.label} ${document.getElementById("blQFrom").value}${qt.unit} → ${document.getElementById("blQTo").value}${qt.unit}</strong>（${qt.note}）</span><span>预估影响：${fmtDelta(net)} CVE</span>`;
+    };
+    document.getElementById("blQType").addEventListener("change", fillOpts);
+    document.getElementById("blQFrom").addEventListener("change", updQ);
+    document.getElementById("blQTo").addEventListener("change", updQ);
+    fillOpts();
+    document.getElementById("btnAddQuantPatch").addEventListener("click", () => {
+      const qt = BL_QUANT_TYPES.find(q=>q.id===document.getElementById("blQType").value);
+      const fv = Number(document.getElementById("blQFrom").value), tv = Number(document.getElementById("blQTo").value);
+      const step = tv - fv;
+      if (step === 0) return;
+      const delta = {};
+      Object.entries(qt.perStep).forEach(([k,v]) => delta[k] = Number((v * step).toFixed(2)));
+      const net = (delta.draw||0)+(delta.slash||0)+(delta.survive||0)+(delta.ctrl||0)+(delta.dmg||0)-(delta.cost||0);
+      addBlPatch(g.id, {
+        skill: curSkill(), cat: "数值",
+        label: `${qt.label}：${fv}${qt.unit} → ${tv}${qt.unit}`,
+        delta, scoreDelta: { tempo: Number((net * 0.4).toFixed(1)), fun: step>0?0.1:-0.1 },
+        tempoShift: [net*0.3, net*0.4, net*0.35, net*0.25, net*0.2, net*0.15].map(x=>Number(x.toFixed(2))),
+        note: qt.note
+      });
+    });
+  } else if (BL_ACTIVE_CAT === "cost") {
+    body.innerHTML = `
+      <div class="bl-form-grid">
+        <div class="bl-field">
+          <label>原发动代价</label>
+          <select class="select" id="blCostFrom">${BL_COSTS.map((c,i)=>`<option value="${c.id}" ${i===4?'selected':''}>${c.label}</option>`).join("")}</select>
+        </div>
+        <div class="bl-field">
+          <label>替换为</label>
+          <select class="select" id="blCostTo">${BL_COSTS.map((c,i)=>`<option value="${c.id}" ${i===6?'selected':''}>${c.label}</option>`).join("")}</select>
+        </div>
+        <div class="bl-field">
+          <label>触发频率修正</label>
+          <select class="select" id="blCostWeight">
+            <option value="0.7">偶尔发动 (×0.7)</option>
+            <option value="1.0" selected>每轮常规 (×1.0)</option>
+            <option value="1.25">高频核心 (×1.25)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="btnAddCostPatch">+ 添加代价替换</button>
+      </div>
+      <div class="bl-preview-bar" id="blCostPreview"></div>`;
+    const updC = () => {
+      const f = BL_COSTS.find(c=>c.id===document.getElementById("blCostFrom").value);
+      const t = BL_COSTS.find(c=>c.id===document.getElementById("blCostTo").value);
+      const w = Number(document.getElementById("blCostWeight").value);
+      const net = Number((((f.cost - t.cost) + (t.surv - f.surv)) * w).toFixed(2));
+      document.getElementById("blCostPreview").innerHTML =
+        `<span>预览：<strong>${f.label} → ${t.label}</strong>（${t.note}）</span><span>净值变化：${fmtDelta(net)} CVE</span>`;
+    };
+    ["blCostFrom","blCostTo","blCostWeight"].forEach(id => document.getElementById(id).addEventListener("change", updC));
+    updC();
+    document.getElementById("btnAddCostPatch").addEventListener("click", () => {
+      const f = BL_COSTS.find(c=>c.id===document.getElementById("blCostFrom").value);
+      const t = BL_COSTS.find(c=>c.id===document.getElementById("blCostTo").value);
+      const w = Number(document.getElementById("blCostWeight").value);
+      if (f.id === t.id) return;
+      const dCost = Number(((t.cost - f.cost) * w).toFixed(2));
+      const dSurv = Number(((t.surv - f.surv) * w).toFixed(2));
+      const delta = {};
+      if (Math.abs(dCost) >= 0.01) delta.cost = dCost;
+      if (Math.abs(dSurv) >= 0.01) delta.survive = dSurv;
+      const tDiff = Number(((t.tempo - f.tempo) * w).toFixed(2));
+      addBlPatch(g.id, {
+        skill: curSkill(), cat: "代价",
+        label: `发动代价：${f.label} → ${t.label}`,
+        delta,
+        scoreDelta: { tempo: Number((tDiff * 0.8).toFixed(1)), variance: t.id==="flip"?-0.4:(f.id==="flip"?0.4:0) },
+        tempoShift: [tDiff, tDiff*0.8, tDiff*0.5, tDiff*0.2, 0, 0].map(x=>Number(x.toFixed(2))),
+        note: t.note
+      });
+    });
+  } else {
+    body.innerHTML = `<div class="bl-mod-chips">${BL_LIMIT_MODS.map((m, i) => {
+      const net = (m.delta.draw||0)+(m.delta.slash||0)+(m.delta.survive||0)+(m.delta.ctrl||0)+(m.delta.dmg||0)-(m.delta.cost||0);
+      const tag = Math.abs(net) < 0.01 ? "规范" : `${net>0?'+':''}${net.toFixed(2)}`;
+      return `<button class="bl-chip-btn" data-blmod="${i}"><span>+ ${m.label}</span><span class="bl-c-d">${tag}</span></button>`;
+    }).join("")}</div>`;
+    body.querySelectorAll("[data-blmod]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const m = BL_LIMIT_MODS[Number(btn.dataset.blmod)];
+        addBlPatch(g.id, {
+          skill: curSkill(), cat: "机制",
+          label: m.label, delta: { ...m.delta }, scoreDelta: { ...m.scoreDelta },
+          tempoShift: [...m.tempoShift], note: m.note
+        });
+      });
+    });
+  }
+}
+
 function renderCveLab() {
   const sel = document.getElementById("cveSelect");
   if (!sel.options.length) {
@@ -2476,72 +2930,182 @@ function renderCveLab() {
     sel.addEventListener("change", e => { STATE.cveGenId = e.target.value; renderCveLab(); });
     document.getElementById("btnCveResetOne").addEventListener("click", () => {
       const g = getGen(STATE.cveGenId);
-      CVE_PARTS[g.id] = { ...g.cveParts };
+      BL_PATCHES[g.id] = [];
+      BL_MANUAL[g.id] = { draw:0, slash:0, survive:0, ctrl:0, dmg:0, cost:0 };
       renderCveLab();
     });
     document.getElementById("btnCveResetAll").addEventListener("click", () => {
-      GENERALS.forEach(g => CVE_PARTS[g.id] = { ...g.cveParts });
+      GENERALS.forEach(g => {
+        BL_PATCHES[g.id] = [];
+        BL_MANUAL[g.id] = { draw:0, slash:0, survive:0, ctrl:0, dmg:0, cost:0 };
+      });
       renderCveLab();
+    });
+    document.getElementById("btnBlClearPatches").addEventListener("click", () => {
+      BL_PATCHES[STATE.cveGenId] = [];
+      renderCveLab();
+    });
+    document.querySelectorAll("[data-blcat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        BL_ACTIVE_CAT = btn.dataset.blcat;
+        document.querySelectorAll("[data-blcat]").forEach(b => b.classList.toggle("active", b === btn));
+        renderBlCatBody(getGen(STATE.cveGenId));
+      });
+    });
+    document.getElementById("btnBlCopyLog").addEventListener("click", () => {
+      const txt = document.getElementById("blChangelog").textContent;
+      navigator.clipboard?.writeText(txt).then(() => {
+        const b = document.getElementById("btnBlCopyLog");
+        b.textContent = "已复制 ✓";
+        setTimeout(() => b.textContent = "复制调平方案", 1500);
+      });
     });
   }
   sel.value = STATE.cveGenId;
   const g = getGen(STATE.cveGenId);
-  const parts = CVE_PARTS[g.id];
+  const eff = computeBlEffective(g);
+  const manual = getBlManual(g.id);
 
+  // Skill selector
+  const skillSel = document.getElementById("blSkillSelect");
+  skillSel.innerHTML = g.skills.map(sk => `<option value="${sk.name}">${sk.name}（${sk.type}）</option>`).join("") +
+    `<option value="全局">全局 / 整体节奏</option>`;
+
+  // Preset what-if buttons -> add directly as patch!
   document.getElementById("cvePresetRow").innerHTML = g.whatIfs.map((w, idx) =>
     `<button class="whatif-btn" data-wi="${idx}">${w.label}</button>`
   ).join("");
   document.querySelectorAll("[data-wi]").forEach(btn => {
     btn.addEventListener("click", () => {
-      const d = g.whatIfs[Number(btn.dataset.wi)].delta;
-      Object.keys(d).forEach(k => parts[k] = Math.max(0, Math.min(3.5, Number((parts[k] + d[k]).toFixed(1)))));
-      renderCveLab();
+      const w = g.whatIfs[Number(btn.dataset.wi)];
+      addBlPatch(g.id, {
+        skill: "预设", cat: "预设", label: w.label,
+        delta: { ...w.delta }, scoreDelta: {}, tempoShift: [0,0,0,0,0,0],
+        note: "来自该武将原案内置试算预设"
+      });
     });
   });
 
-  document.getElementById("cveSliders").innerHTML = CVE_META.map(m => `
+  renderBlCatBody(g);
+
+  // Patch stack
+  const patches = getBlPatches(g.id);
+  document.getElementById("blStackTitle").textContent = `已生效补丁栈（${patches.filter(p=>p.enabled).length} / ${patches.length} 条）`;
+  const stackEl = document.getElementById("blPatchStack");
+  if (!patches.length) {
+    stackEl.innerHTML = `<div class="bl-stack-empty">尚未添加规则改动 — 在上方选择「时机 / 数值 / 代价 / 机制」点击添加，或点选预设按钮叠加试算。</div>`;
+  } else {
+    stackEl.innerHTML = patches.map(p => {
+      const net = (p.delta.draw||0)+(p.delta.slash||0)+(p.delta.survive||0)+(p.delta.ctrl||0)+(p.delta.dmg||0)-(p.delta.cost||0);
+      return `<div class="bl-patch-item ${p.enabled?'':'disabled'}">
+        <div class="bl-patch-left">
+          <input type="checkbox" ${p.enabled?'checked':''} data-ptog="${p.id}" />
+          <span class="bl-patch-skill">${p.skill}</span>
+          <strong>${p.label}</strong>
+          <span style="color:#78716C;font-size:11px">${fmtPartsSummary(p.delta)}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          ${fmtDelta(net)}
+          <button class="bl-patch-del" data-pdel="${p.id}" title="移除">×</button>
+        </div>
+      </div>`;
+    }).join("");
+    stackEl.querySelectorAll("[data-ptog]").forEach(cb => {
+      cb.addEventListener("change", () => {
+        const p = patches.find(x => x.id === Number(cb.dataset.ptog));
+        if (p) p.enabled = cb.checked;
+        renderCveLab();
+      });
+    });
+    stackEl.querySelectorAll("[data-pdel]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        BL_PATCHES[g.id] = patches.filter(x => x.id !== Number(btn.dataset.pdel));
+        renderCveLab();
+      });
+    });
+  }
+
+  // 6 sliders (control manual offset while showing final effective value)
+  document.getElementById("cveSliders").innerHTML = CVE_META.map(m => {
+    const val = eff.parts[m.key];
+    const baseV = g.cveParts[m.key];
+    const d = val - baseV;
+    return `
     <div class="weight-row" style="margin-bottom:11px">
       <div class="weight-head" style="font-size:12px">
         <span style="color:${m.color}">${m.sign > 0 ? '+' : '−'} ${m.label}</span>
-        <span class="mono" id="cveVal-${m.key}">${parts[m.key].toFixed(1)}</span>
+        <span class="mono" id="cveVal-${m.key}">${val.toFixed(2)} <span style="color:#78716C;font-size:10.5px">(${d>=0?'+':''}${d.toFixed(2)})</span></span>
       </div>
-      <input type="range" min="0" max="${m.max}" step="0.1" value="${parts[m.key]}" data-ckey="${m.key}" />
-    </div>
-  `).join("");
+      <input type="range" min="0" max="${m.max}" step="0.05" value="${val}" data-ckey="${m.key}" />
+    </div>`;
+  }).join("");
   document.querySelectorAll("[data-ckey]").forEach(inp => {
     inp.addEventListener("input", () => {
-      parts[inp.dataset.ckey] = Number(inp.value);
-      document.getElementById("cveVal-" + inp.dataset.ckey).textContent = Number(inp.value).toFixed(1);
-      updateCveWaterfall();
+      const k = inp.dataset.ckey;
+      const patchSum = getBlPatches(g.id).filter(p=>p.enabled).reduce((a,p)=>a+(p.delta[k]||0), 0);
+      manual[k] = Number((Number(inp.value) - g.cveParts[k] - patchSum).toFixed(2));
+      const d = Number(inp.value) - g.cveParts[k];
+      document.getElementById("cveVal-" + k).innerHTML = `${Number(inp.value).toFixed(2)} <span style="color:#78716C;font-size:10.5px">(${d>=0?'+':''}${d.toFixed(2)})</span>`;
+      updateCveAllOutputs();
     });
   });
-  updateCveWaterfall();
+
+  updateCveAllOutputs();
 }
 
-function updateCveWaterfall() {
+function updateCveAllOutputs() {
   const g = getGen(STATE.cveGenId);
-  const parts = CVE_PARTS[g.id];
-  const base = calcPartCve(g.cveParts);
-  const cur = calcPartCve(parts);
-  const diff = cur - base;
-  const env = cur >= 3.4 ? "超模预警区" : cur >= 2.8 ? "现代精品区" : cur >= 1.8 ? "界限突破区" : "偏弱低于标线";
-  document.getElementById("cveStatusPill").textContent = `当前 ${cur.toFixed(1)} CVE (${diff>=0?'+':''}${diff.toFixed(1)} vs 原案) · ${env}`;
+  const eff = computeBlEffective(g);
+  const { parts, baseCve, curCve, diffCve, curBurst, baseP, curP, curScores, curTier, baseEnv, curEnv, baseTempo, curTempo, baseRank, curRank, patches } = eff;
 
+  document.getElementById("cveStatusPill").textContent = `当前 ${curCve.toFixed(2)} CVE (${diffCve>=0?'+':''}${diffCve.toFixed(2)} vs 原案) · ${curEnv}`;
+
+  // 1. KPI Strip
+  const rankDiff = baseRank - curRank; // positive means climbed higher
+  const burstDiff = curBurst - g.cveBurst;
+  const totalDiff = curP.total - baseP.total;
+  const balAdvice = Math.abs(curCve - 2.8) <= 0.45 ? "黄金舒适区" : curCve >= 3.8 ? "建议削弱/加限" : curCve < 1.8 ? "建议补强" : "可用区间";
+  document.getElementById("blKpiStrip").innerHTML = `
+    <div class="bl-kpi">
+      <div class="bl-kpi-label">稳态 CVE（核心指标）</div>
+      <div class="bl-kpi-val">${curCve.toFixed(2)} ${fmtDelta(diffCve)}</div>
+      <div class="bl-kpi-sub">原案 ${baseCve.toFixed(2)} <span class="bl-badge ${envBadgeClass(curEnv)}">${curEnv}</span></div>
+    </div>
+    <div class="bl-kpi">
+      <div class="bl-kpi-label">爆发上限 CVE</div>
+      <div class="bl-kpi-val">${curBurst.toFixed(2)} ${fmtDelta(burstDiff)}</div>
+      <div class="bl-kpi-sub">原案 ${g.cveBurst.toFixed(2)} · 峰值差 ${(curBurst-curCve).toFixed(2)}</div>
+    </div>
+    <div class="bl-kpi">
+      <div class="bl-kpi-label">全池 CVE 排名（${GENERALS.length}张）</div>
+      <div class="bl-kpi-val">#${curRank} ${rankDiff===0?'<span class="bl-delta flat">不变</span>':`<span class="bl-delta ${rankDiff>0?'up':'down'}">${rankDiff>0?'↑':'↓'}${Math.abs(rankDiff)}</span>`}</div>
+      <div class="bl-kpi-sub">原案第 #${baseRank} 名</div>
+    </div>
+    <div class="bl-kpi">
+      <div class="bl-kpi-label">综合总评 / 评级</div>
+      <div class="bl-kpi-val">${curP.total.toFixed(1)} ${fmtDelta(totalDiff,1)}</div>
+      <div class="bl-kpi-sub">原案 ${baseP.total.toFixed(1)} · ${g.tier} → <strong>${curTier}</strong></div>
+    </div>
+    <div class="bl-kpi">
+      <div class="bl-kpi-label">平衡性结论</div>
+      <div class="bl-kpi-val" style="font-size:15px">${balAdvice}</div>
+      <div class="bl-kpi-sub">${baseEnv !== curEnv ? `跨区：${baseEnv} → ${curEnv}` : `停留于 ${curEnv}`}</div>
+    </div>
+  `;
+
+  // 2. Waterfall Chart
   const W = 680, H = 310, padL = 44, padR = 26, padT = 26, padB = 46;
   const pw = W - padL - padR, ph = H - padT - padB;
-  const yMax = Math.max(5.5, cur + 1.0, parts.draw+parts.slash+parts.survive+parts.ctrl+parts.dmg + 0.6);
+  const yMax = Math.max(5.5, curCve + 1.0, parts.draw+parts.slash+parts.survive+parts.ctrl+parts.dmg + 0.6);
   const sy = v => padT + (1 - v / yMax) * ph;
-
-  // Build waterfall steps
   const steps = [];
   let running = 0;
   CVE_META.forEach(m => {
     const val = parts[m.key] * m.sign;
-    const start = running;
-    running += val;
+    const start = running; running += val;
     steps.push({ label: m.label.slice(0,4), start, end: running, val, color: m.color });
   });
-  steps.push({ label: "净值CVE", start: 0, end: cur, val: cur, color: "#1C1917", isTotal: true });
+  steps.push({ label: "净值CVE", start: 0, end: curCve, val: curCve, color: "#1C1917", isTotal: true });
 
   const colW = pw / steps.length;
   let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
@@ -2551,21 +3115,22 @@ function updateCveWaterfall() {
       svg += `<text x="${padL-6}" y="${sy(v)+3}" text-anchor="end" font-size="9.5" fill="#78716C" font-family="var(--font-mono)">${v.toFixed(1)}</text>`;
     }
   });
-  // Benchmark dashed lines
   BENCHMARKS.forEach(bm => {
     if (bm.val <= yMax) {
       svg += `<line x1="${padL}" y1="${sy(bm.val)}" x2="${padL+pw}" y2="${sy(bm.val)}" stroke="${bm.color}" stroke-width="1" stroke-dasharray="4 3" opacity="0.65"/>`;
       svg += `<text x="${padL+pw-2}" y="${sy(bm.val)-3}" text-anchor="end" font-size="9" font-weight="700" fill="${bm.color}">${bm.name} ${bm.val}</text>`;
     }
   });
-
+  // Base CVE reference dot on total bar
+  const totalCx = padL + (steps.length-1)*colW + colW/2;
+  svg += `<line x1="${totalCx-24}" y1="${sy(baseCve)}" x2="${totalCx+24}" y2="${sy(baseCve)}" stroke="#DC2626" stroke-width="2" stroke-dasharray="3 2"/>`;
   steps.forEach((s, i) => {
     const cx = padL + i * colW + colW/2;
     const bw = Math.min(46, colW - 14);
     const topV = Math.max(s.start, s.end), botV = Math.min(s.start, s.end);
     const y = sy(topV), h = Math.max(2, sy(botV) - sy(topV));
     svg += `<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${s.color}" opacity="${s.isTotal?0.95:0.84}"/>`;
-    const txt = s.isTotal ? s.val.toFixed(1) : (s.val >= 0 ? "+"+s.val.toFixed(1) : s.val.toFixed(1));
+    const txt = s.isTotal ? s.val.toFixed(2) : (s.val >= 0 ? "+"+s.val.toFixed(2) : s.val.toFixed(2));
     svg += `<text x="${cx}" y="${y-5}" text-anchor="middle" font-size="10" font-weight="700" fill="#1C1917" font-family="var(--font-mono)">${txt}</text>`;
     svg += `<text x="${cx}" y="${H-22}" text-anchor="middle" font-size="10" font-weight="600" fill="#44403C">${s.label}</text>`;
   });
@@ -2573,15 +3138,91 @@ function updateCveWaterfall() {
   document.getElementById("chartCveWaterfall").innerHTML = svg;
 
   document.getElementById("cveAnchorStrip").innerHTML = BENCHMARKS.map(bm => {
-    const d = cur - bm.val;
+    const d = curCve - bm.val;
     return `<div style="padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;text-align:center">
       <div style="font-size:10.5px;color:${bm.color};font-weight:700">${bm.name} (${bm.val})</div>
-      <div class="mono" style="font-size:14px;font-weight:700;color:${d>=0?'#15803D':'#78716C'}">${d>=0?'+':''}${d.toFixed(1)}</div>
+      <div class="mono" style="font-size:14px;font-weight:700;color:${d>=0?'#15803D':'#78716C'}">${d>=0?'+':''}${d.toFixed(2)}</div>
     </div>`;
   }).join("");
 
   document.getElementById("cveFormulaBox").innerHTML =
-    `<strong>当前试算算式：</strong><span class="mono">${parts.draw.toFixed(1)} + ${parts.slash.toFixed(1)} + ${parts.survive.toFixed(1)} + ${parts.ctrl.toFixed(1)} + ${parts.dmg.toFixed(1)} − ${parts.cost.toFixed(1)} = <strong>${cur.toFixed(1)} CVE</strong></span><br><span style="color:#78716C">原案参考：${g.cveNote}</span>`;
+    `<strong>当前算式：</strong><span class="mono">${parts.draw.toFixed(2)} + ${parts.slash.toFixed(2)} + ${parts.survive.toFixed(2)} + ${parts.ctrl.toFixed(2)} + ${parts.dmg.toFixed(2)} − ${parts.cost.toFixed(2)} = <strong>${curCve.toFixed(2)} CVE</strong></span><br><span style="color:#78716C">原案参考：${g.cveNote}</span>`;
+
+  // 3. 4 Pillars & 12 Scores
+  const pDefs = [
+    { key: "balance", label: "数值平衡", color: "#2563EB" },
+    { key: "mechanics", label: "机制契合", color: "#7C3AED" },
+    { key: "playability", label: "线下可玩", color: "#059669" },
+    { key: "interactivity", label: "交互乐趣", color: "#D97706" }
+  ];
+  document.getElementById("blPillarBars").innerHTML = pDefs.map(pd => {
+    const bv = baseP[pd.key], cv = curP[pd.key], dd = cv - bv;
+    return `<div class="bl-pillar-row">
+      <div class="bl-pillar-head">
+        <span>${pd.label}</span>
+        <span class="mono">${bv.toFixed(1)} → <strong style="color:${pd.color}">${cv.toFixed(1)}</strong> ${fmtDelta(dd,1)}</span>
+      </div>
+      <div class="bl-bar-track">
+        <div class="bl-bar-base" style="width:${bv}%"></div>
+        <div class="bl-bar-cur" style="width:${cv}%;background:${pd.color}"></div>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("blScoreGrid").innerHTML = Object.keys(SCORE_LABELS).map(k => {
+    const bv = g.scores[k], cv = curScores[k], dd = cv - bv;
+    const cls = Math.abs(dd)<0.05 ? "#78716C" : dd>0 ? "#15803D" : "#B91C1C";
+    return `<div class="bl-sc-cell">
+      <span>${SCORE_LABELS[k]}</span>
+      <span class="mono" style="color:${cls};font-weight:700">${cv.toFixed(1)}${Math.abs(dd)>=0.05?` (${dd>0?'+':''}${dd.toFixed(1)})`:''}</span>
+    </div>`;
+  }).join("");
+
+  // 4. 6-Turn Tempo Curve SVG
+  const tw = 560, th = 220, tL = 36, tR = 18, tT = 18, tB = 30;
+  const tpw = tw - tL - tR, tph = th - tT - tB;
+  const tx = i => tL + (i / 5) * tpw;
+  const ty = v => tT + (1 - (v - 4.0) / 6.0) * tph;
+  let tsvg = `<svg viewBox="0 0 ${tw} ${th}" style="width:100%;height:auto;display:block">`;
+  [4,6,8,10].forEach(v => {
+    tsvg += `<line x1="${tL}" y1="${ty(v)}" x2="${tL+tpw}" y2="${ty(v)}" stroke="#ECE8DF" stroke-dasharray="3 3"/>`;
+    tsvg += `<text x="${tL-6}" y="${ty(v)+3}" text-anchor="end" font-size="9.5" fill="#78716C" font-family="var(--font-mono)">${v}</text>`;
+  });
+  const basePts = baseTempo.map((v,i)=>`${tx(i)},${ty(v)}`).join(" ");
+  const curPts = curTempo.map((v,i)=>`${tx(i)},${ty(v)}`).join(" ");
+  tsvg += `<polyline fill="none" stroke="#A8A29E" stroke-width="2" stroke-dasharray="5 4" points="${basePts}"/>`;
+  tsvg += `<polyline fill="none" stroke="#DC2626" stroke-width="2.5" points="${curPts}"/>`;
+  baseTempo.forEach((v,i) => {
+    tsvg += `<circle cx="${tx(i)}" cy="${ty(v)}" r="3" fill="#A8A29E"/>`;
+    tsvg += `<circle cx="${tx(i)}" cy="${ty(curTempo[i])}" r="4" fill="#DC2626"/>`;
+    tsvg += `<text x="${tx(i)}" y="${th-10}" text-anchor="middle" font-size="10" fill="#57534E">R${i+1}</text>`;
+  });
+  tsvg += `<text x="${tw-18}" y="14" text-anchor="end" font-size="9.5" fill="#57534E"><tspan fill="#A8A29E">--- 原案</tspan>  <tspan fill="#DC2626">━ 调平后</tspan></text>`;
+  tsvg += `</svg>`;
+  document.getElementById("blTempoChart").innerHTML = tsvg;
+
+  const earlyDelta = ((curTempo[0]+curTempo[1]) - (baseTempo[0]+baseTempo[1])) / 2;
+  const lateDelta = ((curTempo[4]+curTempo[5]) - (baseTempo[4]+baseTempo[5])) / 2;
+  document.getElementById("blImpactNotes").innerHTML =
+    `<strong>节奏诊断：</strong>前期(R1-R2)变化 <span class="mono">${earlyDelta>=0?'+':''}${earlyDelta.toFixed(1)}</span> · 后期(R5-R6)变化 <span class="mono">${lateDelta>=0?'+':''}${lateDelta.toFixed(1)}</span>。` +
+    (patches.length ? `<br><strong>关键机理：</strong>${patches.slice(-2).map(p=>`[${p.skill}] ${p.note}`).join("；")}` : `<br>提示：添加时机/代价/机制补丁后，这里会自动给出机理影响说明。`);
+
+  // 5. Changelog
+  const logLines = [
+    `【${g.name} (${g.id}) 调平方案】`,
+    `稳态 CVE：${baseCve.toFixed(2)} → ${curCve.toFixed(2)} (${diffCve>=0?'+':''}${diffCve.toFixed(2)}) | 分区：${baseEnv} → ${curEnv}`,
+    `爆发上限：${g.cveBurst.toFixed(2)} → ${curBurst.toFixed(2)} | 全池 CVE 排名：#${baseRank} → #${curRank}`,
+    `综合评分：${baseP.total.toFixed(1)} (${g.tier}) → ${curP.total.toFixed(1)} (${curTier}) | 平衡 ${curP.balance.toFixed(1)} / 机制 ${curP.mechanics.toFixed(1)} / 可玩 ${curP.playability.toFixed(1)} / 交互 ${curP.interactivity.toFixed(1)}`,
+    `--- 规则改动清单 (${patches.length} 条生效) ---`
+  ];
+  if (!patches.length) {
+    logLines.push("（暂无规则补丁；仅反映手动滑块微调或原案基准）");
+  } else {
+    patches.forEach((p, idx) => {
+      logLines.push(`${idx+1}. [${p.skill}] ${p.label}  (${fmtPartsSummary(p.delta)})`);
+    });
+  }
+  document.getElementById("blChangelog").textContent = logLines.join("\n");
 }
 
 // -------- TAB: SYNERGY & CONFLICT MATRIX --------
