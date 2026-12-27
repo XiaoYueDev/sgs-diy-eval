@@ -817,6 +817,11 @@
 .bl-badge.info { background:#DBEAFE; color:#1D4ED8; border-color:#BFDBFE; }
 
 .bl-builder { background:var(--surface, #fff); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+.bl-skill-card { margin:0 0 12px; padding:10px 12px; background:var(--bg); border:1px solid var(--line); border-left:3px solid #1C1917; border-radius:8px; font-size:12.5px; line-height:1.6; color:var(--ink, #1C1917); }
+.bl-skill-card-head { display:flex; align-items:center; gap:7px; margin-bottom:4px; font-size:12px; }
+.bl-skill-name { font-weight:800; color:#1C1917; }
+.bl-skill-type { font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:999px; background:#E7E5E4; color:#44403C; }
+.bl-skill-item + .bl-skill-item { margin-top:8px; padding-top:8px; border-top:1px dashed #D6D3D1; }
 .bl-cat-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; border-bottom:1px solid var(--line); padding-bottom:10px; }
 .bl-cat-btn { border:1px solid var(--line); background:var(--bg); color:var(--ink-2); font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer; transition:.15s; }
 .bl-cat-btn:hover { border-color:#A8A29E; color:var(--ink); }
@@ -1223,6 +1228,8 @@
           <select class="select" id="blSkillSelect" style="font-size:12px;padding:4px 8px"></select>
         </div>
       </div>
+
+      <div class="bl-skill-card" id="blSkillCard"></div>
 
       <div class="bl-cat-tabs" id="blCatTabs">
         <button class="bl-cat-btn active" data-blcat="timing">发动时机转换</button>
@@ -2966,10 +2973,27 @@ function renderCveLab() {
   const eff = computeBlEffective(g);
   const manual = getBlManual(g.id);
 
-  // Skill selector
+  // Skill selector (preserve selection within same general)
   const skillSel = document.getElementById("blSkillSelect");
+  const prevSkillVal = skillSel.dataset.genId === g.id ? skillSel.value : "";
   skillSel.innerHTML = g.skills.map(sk => `<option value="${sk.name}">${sk.name}（${sk.type}）</option>`).join("") +
     `<option value="全局">全局 / 整体节奏</option>`;
+  skillSel.dataset.genId = g.id;
+  if (prevSkillVal && [...skillSel.options].some(o => o.value === prevSkillVal)) {
+    skillSel.value = prevSkillVal;
+  }
+  const updateSkillCard = () => {
+    const card = document.getElementById("blSkillCard");
+    if (!card) return;
+    if (skillSel.value === "全局") {
+      card.innerHTML = g.skills.map(sk => `<div class="bl-skill-item"><div class="bl-skill-card-head"><span class="bl-skill-name">【${sk.name}】</span><span class="bl-skill-type">${sk.type}</span></div><div>${sk.text}</div></div>`).join("");
+    } else {
+      const sk = g.skills.find(x => x.name === skillSel.value) || g.skills[0];
+      card.innerHTML = sk ? `<div class="bl-skill-card-head"><span class="bl-skill-name">【${sk.name}】</span><span class="bl-skill-type">${sk.type}</span><span style="color:#78716C;font-size:11px;margin-left:auto">当前选中技能原文</span></div><div>${sk.text}</div>` : "";
+    }
+  };
+  skillSel.onchange = updateSkillCard;
+  updateSkillCard();
 
   // Preset what-if buttons -> add directly as patch!
   document.getElementById("cvePresetRow").innerHTML = g.whatIfs.map((w, idx) =>
