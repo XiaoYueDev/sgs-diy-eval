@@ -81,7 +81,7 @@ class Player:
         'once_turn', 'once_play', 'once_round', 'limited_used',
         'tokens', 'charge', 'marks', 'state',
         'dmg_dealt', 'dmg_taken', 'cards_drawn', 'kills', 'turns', 'mitigated',
-        'awakened', 'dead_round', 'fu_sang', 'cur_faction', 'level', 'mission', 'role', 'known_rebel', 'known_loyal'
+        'awakened', 'dead_round', 'fu_sang', 'cur_faction', 'level', 'mission', 'role', 'known_rebel', 'known_loyal', 'checked_non_rebel'
     )
     def __init__(self, gid, name, faction, hp, team, seat):
         self.id = gid
@@ -130,6 +130,7 @@ class Player:
         self.role = None
         self.known_rebel = False
         self.known_loyal = False
+        self.checked_non_rebel = False
 
     def equip_count(self):
         return (1 if self.weapon else 0) + (1 if self.armor else 0) + (1 if self.plus1 else 0) + (1 if self.minus1 else 0)
@@ -225,6 +226,15 @@ class Game:
                 self.lord = pl
             self.players.append(pl)
 
+        if self.mode == 'id8' and self.lord is not None:
+            others = [o for o in self.players if o is not self.lord]
+            if others:
+                inspected = random.choice(others)
+                if inspected.role == '反贼':
+                    inspected.known_rebel = True
+                else:
+                    inspected.checked_non_rebel = True
+
         for p in self.players:
             if p.id == 'wzry-005':
                 p.marks['光'] = 2
@@ -270,13 +280,17 @@ class Game:
         if r == '主公':
             known = [o for o in others if o.known_rebel]
             if known: return known
-            unknown = [o for o in others if not o.known_loyal]
-            return unknown if unknown else others
+            unknown = [o for o in others if not o.known_loyal and not o.checked_non_rebel]
+            if unknown: return unknown
+            non_loyal = [o for o in others if not o.known_loyal]
+            return non_loyal if non_loyal else others
         if r == '忠臣':
             known = [o for o in others if o.known_rebel]
             if known: return known
-            unknown = [o for o in others if o.role != '主公' and not o.known_loyal]
-            return unknown if unknown else [o for o in others if o.role != '主公'] or others
+            unknown = [o for o in others if o.role != '主公' and not o.known_loyal and not o.checked_non_rebel]
+            if unknown: return unknown
+            non_loyal = [o for o in others if o.role != '主公' and not o.known_loyal]
+            return non_loyal if non_loyal else [o for o in others if o.role != '主公'] or others
         # 内奸: no X-ray; balance using only publicly revealed identities, kill Lord only when 1v1
         if len(others) == 1:
             return others
@@ -544,11 +558,18 @@ class Game:
                     self.draw(p, 1)
 
     def try_nullify(self, user, target):
-        for o in self.allies_of(target, include_self=True):
+        cands = self.allies_of(target, include_self=True)
+        if self.mode != 'team' and target.role == '主公':
+            for o in self.alive_players():
+                if o.role == '忠臣' and o not in cands:
+                    cands.append(o)
+        for o in cands:
             c = self.pop_card(o, lambda x: x[2] == '无懈可击')
             if c:
                 self.discard.append(c)
                 self.record_card_use(o, c)
+                if self.mode != 'team' and target.role == '主公' and o is not target:
+                    o.known_loyal = True
                 return True
             if o.id == 'wzry-020' and 'dangqian' not in o.once_round:
                 rc = self.pop_card(o, is_red)
@@ -556,6 +577,8 @@ class Game:
                     o.once_round.add('dangqian')
                     self.discard.append(rc)
                     self.record_card_use(o, rc, converted=True)
+                    if self.mode != 'team' and target.role == '主公' and o is not target:
+                        o.known_loyal = True
                     return True
         return False
 
@@ -799,12 +822,23 @@ class Game:
             wc = self.pop_card(p, lambda x: x[2] == '酒')
             if wc:
                 self.discard.append(wc); p.hp += 1; continue
-            for o in self.allies_of(p, include_self=True):
+            saviors = self.allies_of(p, include_self=True)
+            if self.mode != 'team' and p.role == '主公':
+                for o in self.alive_players():
+                    if o.role == '忠臣' and o not in saviors:
+                        saviors.append(o)
+            for o in saviors:
                 if o.marks['忘忧'] > 0:
-                    o.marks['忘忧'] -= 1; p.hp += 1; saved = True; break
+                    o.marks['忘忧'] -= 1; p.hp += 1; saved = True
+                    if self.mode != 'team' and p.role == '主公' and o is not p:
+                        o.known_loyal = True
+                    break
                 tc = self.pop_card(o, lambda x: x[2] == '桃')
                 if tc:
-                    self.discard.append(tc); p.hp += 1; saved = True; break
+                    self.discard.append(tc); p.hp += 1; saved = True
+                    if self.mode != 'team' and p.role == '主公' and o is not p:
+                        o.known_loyal = True
+                    break
             if not saved and p.id == 'wzry-061' and 'tianxiang_dying' not in p.once_turn and p.hand:
                 p.once_turn.add('tianxiang_dying')
                 # Put all hand cards on top of deck, treat as 桃 (龙鸣: if hp==1 before heal, +1)
