@@ -201,7 +201,6 @@ class Game:
         self.round_num = 1
         self.max_rounds = max_rounds
         self.winner = None
-        self.poison_mode = False
         self.mode = mode  # 'team' | 'id5' | 'id8'
         self.lord = None
         self.cur_turn_player = None
@@ -326,8 +325,6 @@ class Game:
             self.discard = []
             random.shuffle(self.deck)
         c = self.deck.pop()
-        if self.poison_mode and c[2] == '桃':
-            return (c[0], c[1], '毒')
         return c
 
     def draw(self, p, n, count_stat=True):
@@ -889,7 +886,12 @@ class Game:
                     if m.id == 'wzry-002':
                         for _ in range(3): self.milaidi_place_mech(m)
             if p.id == 'wzry-042':
-                self.poison_mode = True
+                # Issue #1 审阅：恶德只替换“死亡时牌堆里”的至多三张【桃】，之后摸到或从弃牌堆
+                # 洗回的【桃】不再变化（不再使用永久 poison_mode）。
+                peach_idxs = [i for i, c in enumerate(self.deck) if c[2] == '桃']
+                for i in random.sample(peach_idxs, min(3, len(peach_idxs))):
+                    suit, rank, _ = self.deck[i]
+                    self.deck[i] = (suit, rank, '毒')
             if zk_targets:
                 for o in zk_targets:
                     self.deal_damage(p, o, 1, 'skill')
@@ -1835,10 +1837,8 @@ class Game:
                 s1 = sum(p.hp + len(p.hand) * 0.25 for p in self.players if p.alive and p.team == 1)
                 self.winner = 0 if s0 >= s1 else 1
             else:
-                lord_hp = self.lord.hp if (self.lord and self.lord.alive) else 0
-                r_alive = sum(1 for o in self.players if o.alive and o.role == '反贼')
-                l_alive = sum(1 for o in self.players if o.alive and o.role in ('主公', '忠臣'))
-                self.winner = '主忠' if (lord_hp > 0 and l_alive >= r_alive) else '反贼'
+                # Issue #1 审阅：达到 max_rounds 仍未分胜负时记为平局（不计入胜负与身份均值）
+                return None
         return self.winner
 
 
@@ -1883,6 +1883,9 @@ def run_warmup_8p(ids, meta_map, seed, iterations=2, games_per_iter=2000):
             random.shuffle(tl)
             g = Game(smp, [], meta_map, max_rounds=28, mode='id8', roles=['主公'] + tl)
             w = g.play()
+            if w is None:
+                # 超时平局：不计入热身胜率
+                continue
             for pl in g.players:
                 ws[pl.id][1] += 1
                 if role_won(pl.role, w):
@@ -1904,7 +1907,7 @@ def run_8p_chunk(args):
 
     st = {gid: {'w': 0, 'n': 0, 'dmg': 0, 'taken': 0, 'draw': 0, 'rounds': 0, 'mitig': 0, 'kills': 0} for gid in ids}
     srole = {gid: {r: [0, 0] for r in ROLES} for gid in ids}
-    dist8 = {'主忠': 0, '反贼': 0, '内奸': 0, '其他': 0}
+    dist8 = {'主忠': 0, '反贼': 0, '内奸': 0, '其他': 0, '超时': 0}
     other8 = ['忠臣', '忠臣', '反贼', '反贼', '反贼', '反贼', '内奸']
 
     for _ in range(chunk_games):
@@ -1914,6 +1917,10 @@ def run_8p_chunk(args):
         roles = ['主公'] + tail
         game = Game(sample, [], meta_map, max_rounds=28, mode='id8', roles=roles)
         w = game.play()
+        if w is None:
+            # 超时平局：不计胜负、不计出场与身份分母（meta 单独报告超时局数）
+            dist8['超时'] += 1
+            continue
         if w in dist8:
             dist8[w] += 1
         else:
@@ -1950,6 +1957,22 @@ def get_git_commit():
     except Exception:
         return 'unknown'
 
+def get_git_dirty():
+    """返回 (dirty, dirty_files)。生成产物 mc_results_* 不计入 dirty。"""
+    try:
+        out = subprocess.check_output(
+            ['git', 'status', '--porcelain', '--untracked-files=no'],
+            cwd=os.path.dirname(os.path.abspath(__file__)), text=True)
+    except Exception:
+        return None, []
+    files = []
+    for line in out.splitlines():
+        path = line[3:].strip()
+        if path.startswith('mc_results_'):
+            continue
+        files.append(path)
+    return bool(files), files
+
 def main():
     parser = argparse.ArgumentParser(description='SgsEval Pro - 8p Identity Monte Carlo Simulator (Issue #1 unified metric)')
     parser.add_argument('--generals', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'generals_51.json'))
@@ -1958,6 +1981,10 @@ def main():
     parser.add_argument('--workers', type=int, default=max(1, min(8, os.cpu_count() or 1)))
     parser.add_argument('--warmup-iters', type=int, default=2)
     parser.add_argument('--warmup-games', type=int, default=2000)
+    parser.add_argument('--threat-mode', choices=('fixed', 'equilibrium'), default='fixed',
+                        help='威胁表模式：fixed=全员 1.0（主指标）；equilibrium=热身自博弈威胁表（参考）')
+    parser.add_argument('--threat-json', default=None,
+                        help='可选：equilibrium 模式下读取/写入固定威胁表的路径，便于复测沿用同一份威胁表')
     parser.add_argument('--out-json', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mc_results_8p.json'))
     parser.add_argument('--out-csv', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mc_results_8p.csv'))
     parser.add_argument('--shard-threat', default=None, help=argparse.SUPPRESS)
@@ -1970,6 +1997,7 @@ def main():
     meta_map = {g['id']: g for g in generals}
     ids = sorted(meta_map.keys())
     commit = get_git_commit()
+    dirty, dirty_files = get_git_dirty()
 
     if args.shard_threat and args.shard_out:
         with open(args.shard_threat, 'r', encoding='utf-8') as tf:
@@ -1978,8 +2006,19 @@ def main():
         with open(args.shard_out, 'w', encoding='utf-8') as sf:
             json.dump({'st': st, 'srole': srole, 'dist8': dist8}, sf, ensure_ascii=False)
         return
-    print(f"Starting 8p Identity MC: {args.games} games | {len(ids)} generals | seed={args.seed} | workers={args.workers} | commit={commit}", flush=True)
-    threat_map = run_warmup_8p(ids, meta_map, args.seed, iterations=args.warmup_iters, games_per_iter=args.warmup_games)
+    print(f"Starting 8p Identity MC: {args.games} games | {len(ids)} generals | seed={args.seed} | workers={args.workers} | commit={commit} | threatMode={args.threat_mode}", flush=True)
+    if args.threat_mode == 'fixed':
+        threat_map = {gid: 1.0 for gid in ids}
+    else:
+        if args.threat_json and os.path.exists(args.threat_json):
+            with open(args.threat_json, 'r', encoding='utf-8') as tf:
+                threat_map = json.load(tf)
+            print(f"Loaded threat map from {args.threat_json}", flush=True)
+        else:
+            threat_map = run_warmup_8p(ids, meta_map, args.seed, iterations=args.warmup_iters, games_per_iter=args.warmup_games)
+            if args.threat_json:
+                with open(args.threat_json, 'w', encoding='utf-8') as tf:
+                    json.dump(threat_map, tf, ensure_ascii=False)
 
     # Split games deterministically across workers
     base = args.games // args.workers
@@ -2029,7 +2068,7 @@ def main():
 
     s8 = {gid: {'w': 0, 'n': 0, 'dmg': 0, 'taken': 0, 'draw': 0, 'rounds': 0, 'mitig': 0, 'kills': 0} for gid in ids}
     srole = {gid: {r: [0, 0] for r in ROLES} for gid in ids}
-    dist8 = {'主忠': 0, '反贼': 0, '内奸': 0, '其他': 0}
+    dist8 = {'主忠': 0, '反贼': 0, '内奸': 0, '其他': 0, '超时': 0}
 
     for st_p, sr_p, d_p in parts:
         for k in dist8:
@@ -2147,15 +2186,22 @@ def main():
             'avgAppearances': round(sum(s8[g]['n'] for g in ids) / len(ids), 1),
             'seed': args.seed,
             'workers': args.workers,
-            'warmupIters': args.warmup_iters,
-            'warmupGamesPerIter': args.warmup_games,
+            'threatMode': args.threat_mode,
+            'threatMap': {k: round(v, 3) for k, v in threat_map.items()},
+            'warmupIters': args.warmup_iters if args.threat_mode == 'equilibrium' else 0,
+            'warmupGamesPerIter': args.warmup_games if args.threat_mode == 'equilibrium' else 0,
             'commit': commit,
+            'dirty': dirty,
+            'dirtyFiles': dirty_files,
             'base8p': round(overall_base, 2),
             'roleBase8p': {r: round(role_base[r] * 100.0, 2) for r in ROLES},
             'dist8p': dist8,
+            'timeoutGames': dist8.get('超时', 0),
+            'timeoutRate': round(dist8.get('超时', 0) / max(1, args.games), 4),
+            'decidedGames': args.games - dist8.get('超时', 0),
             'elapsedSec': round(t2 - t0, 1),
             'simSec': round(t2 - t1, 1),
-            'ai': 'Greedy EV-maximizing planner + 2-round threat-equilibrium self-play',
+            'ai': 'Greedy EV-maximizing planner; threatMode=fixed(all 1.0) or equilibrium(2-round warmup)',
             'formula': 'Δ = Σ_r n_r × (角色在身份 r 的胜率 − 身份 r 平均胜率) / Σ_r n_r（百分点）',
             'tiers': {'T0': 'Δ ≥ +12', 'T1': '+5 ≤ Δ < +12', 'T2': '-5 < Δ < +5', 'T3': 'Δ ≤ -5'},
         },
