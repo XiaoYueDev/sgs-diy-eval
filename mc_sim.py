@@ -161,8 +161,8 @@ def target_value(game, src, tgt, card_name='杀', est_dmg=1):
     v = 2.0 * get_threat(tgt.id)
     if tgt.hp <= est_dmg:
         v += 6.0  # lethal finish priority
-        if game.mode != 'team' and tgt.role == '反贼':
-            v += 3.0  # kill rebel -> draw 3 cards
+        if game.mode != 'team' and tgt.known_rebel:
+            v += 3.0  # kill revealed rebel -> draw 3 cards
     elif tgt.hp == 2:
         v += 1.5
     # Low hand = harder to dodge
@@ -258,13 +258,15 @@ class Game:
             return []
         r = p.role
         if r == '反贼':
-            # Smarter focus: hit Lord if vulnerable (hp<=3 or late game), otherwise clear known loyals first
+            # No omniscient X-ray: rebels only know the public Lord, revealed loyals, and revealed rebels
             lord_p = [o for o in others if o.role == '主公']
-            loyals_p = [o for o in others if o.role != '主公' and o.known_loyal]
+            loyals_p = [o for o in others if o.role != '主公' and o.known_loyal and not o.known_rebel]
+            unknown_p = [o for o in others if o.role != '主公' and not o.known_rebel and not o.known_loyal]
             if lord_p and (lord_p[0].hp <= 3 or len(others) <= 4):
                 return lord_p + loyals_p
-            non_reb = [o for o in others if o.role != '反贼']
-            return (loyals_p + lord_p) if loyals_p else non_reb
+            if loyals_p or lord_p:
+                return lord_p + loyals_p
+            return unknown_p if unknown_p else others
         if r == '主公':
             known = [o for o in others if o.known_rebel]
             if known: return known
@@ -273,18 +275,19 @@ class Game:
         if r == '忠臣':
             known = [o for o in others if o.known_rebel]
             if known: return known
-            non_lord = [o for o in others if o.role != '主公']
-            return non_lord if non_lord else others
-        # 内奸: balance the board; kill lord only when 1v1
-        rebels = [o for o in others if o.role == '反贼']
-        loyals = [o for o in others if o.role == '忠臣']
+            unknown = [o for o in others if o.role != '主公' and not o.known_loyal]
+            return unknown if unknown else [o for o in others if o.role != '主公'] or others
+        # 内奸: no X-ray; balance using only publicly revealed identities, kill Lord only when 1v1
         if len(others) == 1:
             return others
+        rebels = [o for o in others if o.known_rebel]
+        loyals = [o for o in others if o.known_loyal and o.role != '主公']
+        unknown = [o for o in others if o.role != '主公' and not o.known_rebel and not o.known_loyal]
         if len(rebels) > len(loyals):
             return rebels
         if loyals:
             return loyals
-        return rebels if rebels else [o for o in others if o.role != '主公']
+        return unknown if unknown else (rebels if rebels else [o for o in others if o.role != '主公'])
 
     def allies_of(self, p, include_self=False):
         if self.mode == 'team':
@@ -293,9 +296,9 @@ class Game:
         r = p.role
         for o in self.players:
             if not o.alive or o is p: continue
-            if r == '反贼' and o.role == '反贼':
+            if r == '反贼' and o.known_rebel and not o.known_loyal:
                 res.append(o)
-            elif r == '忠臣' and o.role == '主公':
+            elif r == '忠臣' and (o.role == '主公' or (o.known_loyal and not o.known_rebel)):
                 res.append(o)
             elif r == '主公' and o.known_loyal and not o.known_rebel:
                 res.append(o)
@@ -1635,6 +1638,7 @@ class Game:
                 _, idx, tgt, dname = best_act
                 c = p.hand.pop(idx)
                 self.discard.append(c); self.record_card_use(p, c); tgt.delays.append((c, dname))
+                if self.mode != 'team' and tgt.role == '主公' and p is not tgt: p.known_rebel = True
             elif kind == 'steal_dismantle':
                 _, idx, tgt, tname = best_act
                 c = p.hand.pop(idx)
