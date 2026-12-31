@@ -1,0 +1,1894 @@
+{
+ "meta": {
+  "engine": "chaodengye",
+  "commit": "9f85e70",
+  "dirty": false,
+  "players": 8,
+  "draft": 0,
+  "seed": 20261231,
+  "games": 24000,
+  "shard": "0..3/4 合并",
+  "ai": "think.js 普通难度",
+  "stepCap": 60000,
+  "errors": 0,
+  "roleNames": {
+   "keeper": "掌灯人",
+   "guard": "护灯使",
+   "snuff": "熄灯客",
+   "loner": "独行者"
+  },
+  "maxRounds": "无（卡死上限 60000 步）"
+ },
+ "summary": {
+  "specVersion": "1.0",
+  "games": 24000,
+  "timeoutGames": 0,
+  "timeoutRate": 0.0,
+  "decidedGames": 24000,
+  "heroes": 51,
+  "minAppearances": 3619,
+  "maxAppearances": 3893,
+  "avgAppearances": 3764.7,
+  "roleBase": {
+   "guard": 36.72,
+   "keeper": 36.72,
+   "loner": 4.79,
+   "snuff": 58.49
+  },
+  "tierCounts": {
+   "T0": 0,
+   "T1": 8,
+   "T2": 35,
+   "T3": 8
+  },
+  "formula": "Δ = Σ_r n_r × (p_hero,r − p̄_r) / Σ_r n_r × 100；p̄_r 为身份 r 全体平均胜率（超时局不计）",
+  "ci": "95% 区间 = 1.96 × sqrt(Σ_r (n_r/N)² × p_r(1−p_r)/n_r)",
+  "tiers": {
+   "T0": "Δ ≥ +12",
+   "T1": "+5 ≤ Δ < +12",
+   "T2": "−5 < Δ < +5",
+   "T3": "Δ ≤ −5"
+  },
+  "warnings": [],
+  "seatsFile": "seats_cd.csv",
+  "seatsSha256": "c2ae0e40dac2ffa31d74a85093ac90cf8bc4ae1d4a009f9eaa638c648078856e"
+ },
+ "results": [
+  {
+   "id": "sufu",
+   "name": "苏扶",
+   "appearances": 3753,
+   "rawWr": 55.16,
+   "delta": 11.72,
+   "ci95": 1.5,
+   "tier": "T1",
+   "roles": {
+    "snuff": {
+     "n": 1867,
+     "wins": 1217,
+     "wr": 65.18,
+     "delta": 6.69
+    },
+    "guard": {
+     "n": 927,
+     "wins": 490,
+     "wr": 52.86,
+     "delta": 16.14
+    },
+    "loner": {
+     "n": 483,
+     "wins": 64,
+     "wr": 13.25,
+     "delta": 8.46
+    },
+    "keeper": {
+     "n": 476,
+     "wins": 299,
+     "wr": 62.82,
+     "delta": 26.1
+    }
+   },
+   "rank": 1
+  },
+  {
+   "id": "lanshuai",
+   "name": "蓝甩",
+   "appearances": 3789,
+   "rawWr": 53.34,
+   "delta": 9.55,
+   "ci95": 1.51,
+   "tier": "T1",
+   "roles": {
+    "loner": {
+     "n": 451,
+     "wins": 86,
+     "wr": 19.07,
+     "delta": 14.28
+    },
+    "snuff": {
+     "n": 1891,
+     "wins": 1231,
+     "wr": 65.1,
+     "delta": 6.61
+    },
+    "keeper": {
+     "n": 486,
+     "wins": 271,
+     "wr": 55.76,
+     "delta": 19.04
+    },
+    "guard": {
+     "n": 961,
+     "wins": 433,
+     "wr": 45.06,
+     "delta": 8.34
+    }
+   },
+   "rank": 2
+  },
+  {
+   "id": "jianghuan",
+   "name": "江缓",
+   "appearances": 3779,
+   "rawWr": 52.1,
+   "delta": 8.1,
+   "ci95": 1.47,
+   "tier": "T1",
+   "roles": {
+    "snuff": {
+     "n": 1930,
+     "wins": 1299,
+     "wr": 67.31,
+     "delta": 8.81
+    },
+    "guard": {
+     "n": 938,
+     "wins": 367,
+     "wr": 39.13,
+     "delta": 2.41
+    },
+    "loner": {
+     "n": 454,
+     "wins": 44,
+     "wr": 9.69,
+     "delta": 4.9
+    },
+    "keeper": {
+     "n": 457,
+     "wins": 259,
+     "wr": 56.67,
+     "delta": 19.96
+    }
+   },
+   "rank": 3
+  },
+  {
+   "id": "wuyang",
+   "name": "伍样",
+   "appearances": 3817,
+   "rawWr": 51.3,
+   "delta": 6.97,
+   "ci95": 1.48,
+   "tier": "T1",
+   "roles": {
+    "keeper": {
+     "n": 465,
+     "wins": 207,
+     "wr": 44.52,
+     "delta": 7.8
+    },
+    "guard": {
+     "n": 937,
+     "wins": 409,
+     "wr": 43.65,
+     "delta": 6.93
+    },
+    "loner": {
+     "n": 438,
+     "wins": 41,
+     "wr": 9.36,
+     "delta": 4.57
+    },
+    "snuff": {
+     "n": 1977,
+     "wins": 1301,
+     "wr": 65.81,
+     "delta": 7.32
+    }
+   },
+   "rank": 4
+  },
+  {
+   "id": "ronghui",
+   "name": "荣晖",
+   "appearances": 3798,
+   "rawWr": 50.47,
+   "delta": 6.71,
+   "ci95": 1.45,
+   "tier": "T1",
+   "roles": {
+    "snuff": {
+     "n": 1906,
+     "wins": 1282,
+     "wr": 67.26,
+     "delta": 8.77
+    },
+    "guard": {
+     "n": 979,
+     "wins": 360,
+     "wr": 36.77,
+     "delta": 0.06
+    },
+    "keeper": {
+     "n": 451,
+     "wins": 244,
+     "wr": 54.1,
+     "delta": 17.39
+    },
+    "loner": {
+     "n": 462,
+     "wins": 31,
+     "wr": 6.71,
+     "delta": 1.92
+    }
+   },
+   "rank": 5
+  },
+  {
+   "id": "guying",
+   "name": "谷应",
+   "appearances": 3692,
+   "rawWr": 50.27,
+   "delta": 6.57,
+   "ci95": 1.46,
+   "tier": "T1",
+   "roles": {
+    "snuff": {
+     "n": 1873,
+     "wins": 1239,
+     "wr": 66.15,
+     "delta": 7.66
+    },
+    "guard": {
+     "n": 892,
+     "wins": 441,
+     "wr": 49.44,
+     "delta": 12.72
+    },
+    "keeper": {
+     "n": 457,
+     "wins": 169,
+     "wr": 36.98,
+     "delta": 0.26
+    },
+    "loner": {
+     "n": 470,
+     "wins": 7,
+     "wr": 1.49,
+     "delta": -3.3
+    }
+   },
+   "rank": 6
+  },
+  {
+   "id": "dengyidao",
+   "name": "邓一刀",
+   "appearances": 3844,
+   "rawWr": 49.71,
+   "delta": 6.43,
+   "ci95": 1.46,
+   "tier": "T1",
+   "roles": {
+    "snuff": {
+     "n": 1924,
+     "wins": 1241,
+     "wr": 64.5,
+     "delta": 6.01
+    },
+    "guard": {
+     "n": 916,
+     "wins": 414,
+     "wr": 45.2,
+     "delta": 8.48
+    },
+    "keeper": {
+     "n": 483,
+     "wins": 215,
+     "wr": 44.51,
+     "delta": 7.8
+    },
+    "loner": {
+     "n": 521,
+     "wins": 41,
+     "wr": 7.87,
+     "delta": 3.08
+    }
+   },
+   "rank": 7
+  },
+  {
+   "id": "yanguan",
+   "name": "严关",
+   "appearances": 3619,
+   "rawWr": 49.77,
+   "delta": 6.34,
+   "ci95": 1.5,
+   "tier": "T1",
+   "roles": {
+    "guard": {
+     "n": 919,
+     "wins": 404,
+     "wr": 43.96,
+     "delta": 7.24
+    },
+    "keeper": {
+     "n": 448,
+     "wins": 196,
+     "wr": 43.75,
+     "delta": 7.03
+    },
+    "snuff": {
+     "n": 1791,
+     "wins": 1170,
+     "wr": 65.33,
+     "delta": 6.83
+    },
+    "loner": {
+     "n": 461,
+     "wins": 31,
+     "wr": 6.72,
+     "delta": 1.93
+    }
+   },
+   "rank": 8
+  },
+  {
+   "id": "fuzai",
+   "name": "傅再",
+   "appearances": 3893,
+   "rawWr": 48.42,
+   "delta": 4.84,
+   "ci95": 1.46,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 1022,
+     "wins": 415,
+     "wr": 40.61,
+     "delta": 3.89
+    },
+    "snuff": {
+     "n": 1902,
+     "wins": 1202,
+     "wr": 63.2,
+     "delta": 4.7
+    },
+    "keeper": {
+     "n": 509,
+     "wins": 243,
+     "wr": 47.74,
+     "delta": 11.02
+    },
+    "loner": {
+     "n": 460,
+     "wins": 25,
+     "wr": 5.43,
+     "delta": 0.64
+    }
+   },
+   "rank": 9
+  },
+  {
+   "id": "ancheng",
+   "name": "安澄",
+   "appearances": 3688,
+   "rawWr": 47.78,
+   "delta": 4.31,
+   "ci95": 1.47,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 913,
+     "wins": 421,
+     "wr": 46.11,
+     "delta": 9.4
+    },
+    "snuff": {
+     "n": 1851,
+     "wins": 1178,
+     "wr": 63.64,
+     "delta": 5.15
+    },
+    "keeper": {
+     "n": 441,
+     "wins": 153,
+     "wr": 34.69,
+     "delta": -2.02
+    },
+    "loner": {
+     "n": 483,
+     "wins": 10,
+     "wr": 2.07,
+     "delta": -2.72
+    }
+   },
+   "rank": 10
+  },
+  {
+   "id": "douhan",
+   "name": "窦寒",
+   "appearances": 3862,
+   "rawWr": 47.57,
+   "delta": 4.3,
+   "ci95": 1.46,
+   "tier": "T2",
+   "roles": {
+    "keeper": {
+     "n": 473,
+     "wins": 221,
+     "wr": 46.72,
+     "delta": 10.01
+    },
+    "guard": {
+     "n": 990,
+     "wins": 379,
+     "wr": 38.28,
+     "delta": 1.57
+    },
+    "snuff": {
+     "n": 1897,
+     "wins": 1197,
+     "wr": 63.1,
+     "delta": 4.61
+    },
+    "loner": {
+     "n": 502,
+     "wins": 40,
+     "wr": 7.97,
+     "delta": 3.18
+    }
+   },
+   "rank": 11
+  },
+  {
+   "id": "songxiao",
+   "name": "宋箫",
+   "appearances": 3712,
+   "rawWr": 47.79,
+   "delta": 4.2,
+   "ci95": 1.51,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1871,
+     "wins": 1162,
+     "wr": 62.11,
+     "delta": 3.61
+    },
+    "loner": {
+     "n": 477,
+     "wins": 48,
+     "wr": 10.06,
+     "delta": 5.27
+    },
+    "keeper": {
+     "n": 450,
+     "wins": 180,
+     "wr": 40.0,
+     "delta": 3.28
+    },
+    "guard": {
+     "n": 914,
+     "wins": 384,
+     "wr": 42.01,
+     "delta": 5.3
+    }
+   },
+   "rank": 12
+  },
+  {
+   "id": "jiugao",
+   "name": "钟九皋",
+   "appearances": 3750,
+   "rawWr": 47.01,
+   "delta": 3.67,
+   "ci95": 1.46,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 949,
+     "wins": 398,
+     "wr": 41.94,
+     "delta": 5.22
+    },
+    "keeper": {
+     "n": 483,
+     "wins": 158,
+     "wr": 32.71,
+     "delta": -4.0
+    },
+    "snuff": {
+     "n": 1841,
+     "wins": 1183,
+     "wr": 64.26,
+     "delta": 5.77
+    },
+    "loner": {
+     "n": 477,
+     "wins": 24,
+     "wr": 5.03,
+     "delta": 0.24
+    }
+   },
+   "rank": 13
+  },
+  {
+   "id": "lupiao",
+   "name": "芦漂",
+   "appearances": 3714,
+   "rawWr": 46.9,
+   "delta": 3.14,
+   "ci95": 1.5,
+   "tier": "T2",
+   "roles": {
+    "loner": {
+     "n": 453,
+     "wins": 23,
+     "wr": 5.08,
+     "delta": 0.29
+    },
+    "keeper": {
+     "n": 463,
+     "wins": 210,
+     "wr": 45.36,
+     "delta": 8.64
+    },
+    "snuff": {
+     "n": 1866,
+     "wins": 1140,
+     "wr": 61.09,
+     "delta": 2.6
+    },
+    "guard": {
+     "n": 932,
+     "wins": 369,
+     "wr": 39.59,
+     "delta": 2.88
+    }
+   },
+   "rank": 14
+  },
+  {
+   "id": "yanji",
+   "name": "燕急",
+   "appearances": 3811,
+   "rawWr": 45.76,
+   "delta": 2.32,
+   "ci95": 1.48,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1875,
+     "wins": 1118,
+     "wr": 59.63,
+     "delta": 1.13
+    },
+    "keeper": {
+     "n": 503,
+     "wins": 228,
+     "wr": 45.33,
+     "delta": 8.61
+    },
+    "loner": {
+     "n": 476,
+     "wins": 28,
+     "wr": 5.88,
+     "delta": 1.09
+    },
+    "guard": {
+     "n": 957,
+     "wins": 370,
+     "wr": 38.66,
+     "delta": 1.95
+    }
+   },
+   "rank": 15
+  },
+  {
+   "id": "xiaying",
+   "name": "夏萤",
+   "appearances": 3872,
+   "rawWr": 46.23,
+   "delta": 2.01,
+   "ci95": 1.44,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 926,
+     "wins": 355,
+     "wr": 38.34,
+     "delta": 1.62
+    },
+    "snuff": {
+     "n": 2023,
+     "wins": 1262,
+     "wr": 62.38,
+     "delta": 3.89
+    },
+    "keeper": {
+     "n": 453,
+     "wins": 160,
+     "wr": 35.32,
+     "delta": -1.4
+    },
+    "loner": {
+     "n": 470,
+     "wins": 13,
+     "wr": 2.77,
+     "delta": -2.03
+    }
+   },
+   "rank": 16
+  },
+  {
+   "id": "guting",
+   "name": "顾停",
+   "appearances": 3622,
+   "rawWr": 45.28,
+   "delta": 1.6,
+   "ci95": 1.52,
+   "tier": "T2",
+   "roles": {
+    "keeper": {
+     "n": 476,
+     "wins": 174,
+     "wr": 36.55,
+     "delta": -0.16
+    },
+    "guard": {
+     "n": 928,
+     "wins": 393,
+     "wr": 42.35,
+     "delta": 5.63
+    },
+    "snuff": {
+     "n": 1788,
+     "wins": 1053,
+     "wr": 58.89,
+     "delta": 0.4
+    },
+    "loner": {
+     "n": 430,
+     "wins": 20,
+     "wr": 4.65,
+     "delta": -0.14
+    }
+   },
+   "rank": 17
+  },
+  {
+   "id": "jiazhen",
+   "name": "贾真",
+   "appearances": 3719,
+   "rawWr": 45.12,
+   "delta": 1.38,
+   "ci95": 1.49,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1844,
+     "wins": 1123,
+     "wr": 60.9,
+     "delta": 2.41
+    },
+    "loner": {
+     "n": 440,
+     "wins": 22,
+     "wr": 5.0,
+     "delta": 0.21
+    },
+    "keeper": {
+     "n": 480,
+     "wins": 194,
+     "wr": 40.42,
+     "delta": 3.7
+    },
+    "guard": {
+     "n": 955,
+     "wins": 339,
+     "wr": 35.5,
+     "delta": -1.22
+    }
+   },
+   "rank": 18
+  },
+  {
+   "id": "baidu",
+   "name": "白渡",
+   "appearances": 3782,
+   "rawWr": 44.1,
+   "delta": 0.96,
+   "ci95": 1.49,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 913,
+     "wins": 343,
+     "wr": 37.57,
+     "delta": 0.85
+    },
+    "snuff": {
+     "n": 1864,
+     "wins": 1082,
+     "wr": 58.05,
+     "delta": -0.44
+    },
+    "keeper": {
+     "n": 495,
+     "wins": 207,
+     "wr": 41.82,
+     "delta": 5.1
+    },
+    "loner": {
+     "n": 510,
+     "wins": 36,
+     "wr": 7.06,
+     "delta": 2.27
+    }
+   },
+   "rank": 19
+  },
+  {
+   "id": "shenxian",
+   "name": "沈线",
+   "appearances": 3763,
+   "rawWr": 44.27,
+   "delta": 0.75,
+   "ci95": 1.46,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 973,
+     "wins": 355,
+     "wr": 36.49,
+     "delta": -0.23
+    },
+    "snuff": {
+     "n": 1852,
+     "wins": 1126,
+     "wr": 60.8,
+     "delta": 2.31
+    },
+    "loner": {
+     "n": 461,
+     "wins": 6,
+     "wr": 1.3,
+     "delta": -3.49
+    },
+    "keeper": {
+     "n": 477,
+     "wins": 179,
+     "wr": 37.53,
+     "delta": 0.81
+    }
+   },
+   "rank": 20
+  },
+  {
+   "id": "chending",
+   "name": "沉碇",
+   "appearances": 3630,
+   "rawWr": 44.52,
+   "delta": 0.7,
+   "ci95": 1.51,
+   "tier": "T2",
+   "roles": {
+    "loner": {
+     "n": 452,
+     "wins": 24,
+     "wr": 5.31,
+     "delta": 0.52
+    },
+    "snuff": {
+     "n": 1847,
+     "wins": 1097,
+     "wr": 59.39,
+     "delta": 0.9
+    },
+    "guard": {
+     "n": 904,
+     "wins": 345,
+     "wr": 38.16,
+     "delta": 1.45
+    },
+    "keeper": {
+     "n": 427,
+     "wins": 150,
+     "wr": 35.13,
+     "delta": -1.59
+    }
+   },
+   "rank": 21
+  },
+  {
+   "id": "fangyuan",
+   "name": "方圆",
+   "appearances": 3772,
+   "rawWr": 43.93,
+   "delta": 0.31,
+   "ci95": 1.48,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1858,
+     "wins": 1089,
+     "wr": 58.61,
+     "delta": 0.12
+    },
+    "loner": {
+     "n": 452,
+     "wins": 17,
+     "wr": 3.76,
+     "delta": -1.03
+    },
+    "guard": {
+     "n": 979,
+     "wins": 343,
+     "wr": 35.04,
+     "delta": -1.68
+    },
+    "keeper": {
+     "n": 483,
+     "wins": 208,
+     "wr": 43.06,
+     "delta": 6.35
+    }
+   },
+   "rank": 22
+  },
+  {
+   "id": "niudun",
+   "name": "牛敦",
+   "appearances": 3810,
+   "rawWr": 44.36,
+   "delta": 0.17,
+   "ci95": 1.45,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1963,
+     "wins": 1188,
+     "wr": 60.52,
+     "delta": 2.03
+    },
+    "keeper": {
+     "n": 459,
+     "wins": 163,
+     "wr": 35.51,
+     "delta": -1.2
+    },
+    "loner": {
+     "n": 447,
+     "wins": 8,
+     "wr": 1.79,
+     "delta": -3.0
+    },
+    "guard": {
+     "n": 941,
+     "wins": 331,
+     "wr": 35.18,
+     "delta": -1.54
+    }
+   },
+   "rank": 23
+  },
+  {
+   "id": "daiduo",
+   "name": "戴舵",
+   "appearances": 3700,
+   "rawWr": 43.46,
+   "delta": 0.07,
+   "ci95": 1.48,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1830,
+     "wins": 1092,
+     "wr": 59.67,
+     "delta": 1.18
+    },
+    "guard": {
+     "n": 934,
+     "wins": 321,
+     "wr": 34.37,
+     "delta": -2.35
+    },
+    "keeper": {
+     "n": 461,
+     "wins": 174,
+     "wr": 37.74,
+     "delta": 1.03
+    },
+    "loner": {
+     "n": 475,
+     "wins": 21,
+     "wr": 4.42,
+     "delta": -0.37
+    }
+   },
+   "rank": 24
+  },
+  {
+   "id": "jitong",
+   "name": "纪桐",
+   "appearances": 3723,
+   "rawWr": 43.57,
+   "delta": -0.06,
+   "ci95": 1.49,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 892,
+     "wins": 296,
+     "wr": 33.18,
+     "delta": -3.53
+    },
+    "snuff": {
+     "n": 1869,
+     "wins": 1085,
+     "wr": 58.05,
+     "delta": -0.44
+    },
+    "keeper": {
+     "n": 493,
+     "wins": 212,
+     "wr": 43.0,
+     "delta": 6.29
+    },
+    "loner": {
+     "n": 469,
+     "wins": 29,
+     "wr": 6.18,
+     "delta": 1.39
+    }
+   },
+   "rank": 25
+  },
+  {
+   "id": "leidatong",
+   "name": "雷大筒",
+   "appearances": 3668,
+   "rawWr": 43.4,
+   "delta": -0.33,
+   "ci95": 1.48,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1813,
+     "wins": 1091,
+     "wr": 60.18,
+     "delta": 1.68
+    },
+    "guard": {
+     "n": 967,
+     "wins": 328,
+     "wr": 33.92,
+     "delta": -2.8
+    },
+    "loner": {
+     "n": 431,
+     "wins": 16,
+     "wr": 3.71,
+     "delta": -1.08
+    },
+    "keeper": {
+     "n": 457,
+     "wins": 157,
+     "wr": 34.35,
+     "delta": -2.36
+    }
+   },
+   "rank": 26
+  },
+  {
+   "id": "lugeng",
+   "name": "陆更",
+   "appearances": 3770,
+   "rawWr": 42.89,
+   "delta": -0.34,
+   "ci95": 1.46,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 932,
+     "wins": 338,
+     "wr": 36.27,
+     "delta": -0.45
+    },
+    "snuff": {
+     "n": 1856,
+     "wins": 1098,
+     "wr": 59.16,
+     "delta": 0.67
+    },
+    "keeper": {
+     "n": 485,
+     "wins": 164,
+     "wr": 33.81,
+     "delta": -2.9
+    },
+    "loner": {
+     "n": 497,
+     "wins": 17,
+     "wr": 3.42,
+     "delta": -1.37
+    }
+   },
+   "rank": 27
+  },
+  {
+   "id": "yuexian",
+   "name": "越舷",
+   "appearances": 3803,
+   "rawWr": 43.28,
+   "delta": -0.57,
+   "ci95": 1.49,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 934,
+     "wins": 346,
+     "wr": 37.04,
+     "delta": 0.33
+    },
+    "snuff": {
+     "n": 1940,
+     "wins": 1097,
+     "wr": 56.55,
+     "delta": -1.95
+    },
+    "loner": {
+     "n": 473,
+     "wins": 40,
+     "wr": 8.46,
+     "delta": 3.66
+    },
+    "keeper": {
+     "n": 456,
+     "wins": 163,
+     "wr": 35.75,
+     "delta": -0.97
+    }
+   },
+   "rank": 28
+  },
+  {
+   "id": "cenzao",
+   "name": "岑凿",
+   "appearances": 3814,
+   "rawWr": 42.48,
+   "delta": -0.59,
+   "ci95": 1.45,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1875,
+     "wins": 1097,
+     "wr": 58.51,
+     "delta": 0.01
+    },
+    "keeper": {
+     "n": 493,
+     "wins": 163,
+     "wr": 33.06,
+     "delta": -3.65
+    },
+    "guard": {
+     "n": 926,
+     "wins": 343,
+     "wr": 37.04,
+     "delta": 0.32
+    },
+    "loner": {
+     "n": 520,
+     "wins": 17,
+     "wr": 3.27,
+     "delta": -1.52
+    }
+   },
+   "rank": 29
+  },
+  {
+   "id": "bixiang",
+   "name": "毕响",
+   "appearances": 3752,
+   "rawWr": 43.07,
+   "delta": -0.67,
+   "ci95": 1.48,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1918,
+     "wins": 1112,
+     "wr": 57.98,
+     "delta": -0.51
+    },
+    "keeper": {
+     "n": 465,
+     "wins": 149,
+     "wr": 32.04,
+     "delta": -4.67
+    },
+    "loner": {
+     "n": 483,
+     "wins": 25,
+     "wr": 5.18,
+     "delta": 0.38
+    },
+    "guard": {
+     "n": 886,
+     "wins": 330,
+     "wr": 37.25,
+     "delta": 0.53
+    }
+   },
+   "rank": 30
+  },
+  {
+   "id": "ouhe",
+   "name": "欧嗬",
+   "appearances": 3786,
+   "rawWr": 42.45,
+   "delta": -0.95,
+   "ci95": 1.45,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 1007,
+     "wins": 395,
+     "wr": 39.23,
+     "delta": 2.51
+    },
+    "snuff": {
+     "n": 1865,
+     "wins": 1087,
+     "wr": 58.28,
+     "delta": -0.21
+    },
+    "loner": {
+     "n": 480,
+     "wins": 11,
+     "wr": 2.29,
+     "delta": -2.5
+    },
+    "keeper": {
+     "n": 434,
+     "wins": 114,
+     "wr": 26.27,
+     "delta": -10.45
+    }
+   },
+   "rank": 31
+  },
+  {
+   "id": "axu",
+   "name": "阿絮",
+   "appearances": 3857,
+   "rawWr": 41.85,
+   "delta": -1.65,
+   "ci95": 1.44,
+   "tier": "T2",
+   "roles": {
+    "loner": {
+     "n": 497,
+     "wins": 15,
+     "wr": 3.02,
+     "delta": -1.77
+    },
+    "snuff": {
+     "n": 1930,
+     "wins": 1119,
+     "wr": 57.98,
+     "delta": -0.51
+    },
+    "guard": {
+     "n": 932,
+     "wins": 321,
+     "wr": 34.44,
+     "delta": -2.27
+    },
+    "keeper": {
+     "n": 498,
+     "wins": 159,
+     "wr": 31.93,
+     "delta": -4.79
+    }
+   },
+   "rank": 32
+  },
+  {
+   "id": "shigong",
+   "name": "石拱",
+   "appearances": 3790,
+   "rawWr": 41.48,
+   "delta": -1.82,
+   "ci95": 1.48,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1866,
+     "wins": 1014,
+     "wr": 54.34,
+     "delta": -4.15
+    },
+    "loner": {
+     "n": 491,
+     "wins": 18,
+     "wr": 3.67,
+     "delta": -1.13
+    },
+    "keeper": {
+     "n": 462,
+     "wins": 183,
+     "wr": 39.61,
+     "delta": 2.89
+    },
+    "guard": {
+     "n": 971,
+     "wins": 357,
+     "wr": 36.77,
+     "delta": 0.05
+    }
+   },
+   "rank": 33
+  },
+  {
+   "id": "yinxuan",
+   "name": "尹旋",
+   "appearances": 3734,
+   "rawWr": 41.56,
+   "delta": -1.82,
+   "ci95": 1.48,
+   "tier": "T2",
+   "roles": {
+    "keeper": {
+     "n": 451,
+     "wins": 190,
+     "wr": 42.13,
+     "delta": 5.41
+    },
+    "guard": {
+     "n": 944,
+     "wins": 327,
+     "wr": 34.64,
+     "delta": -2.08
+    },
+    "snuff": {
+     "n": 1854,
+     "wins": 1026,
+     "wr": 55.34,
+     "delta": -3.15
+    },
+    "loner": {
+     "n": 485,
+     "wins": 9,
+     "wr": 1.86,
+     "delta": -2.94
+    }
+   },
+   "rank": 34
+  },
+  {
+   "id": "feizhan",
+   "name": "飞盏",
+   "appearances": 3887,
+   "rawWr": 41.47,
+   "delta": -2.25,
+   "ci95": 1.46,
+   "tier": "T2",
+   "roles": {
+    "loner": {
+     "n": 461,
+     "wins": 23,
+     "wr": 4.99,
+     "delta": 0.2
+    },
+    "guard": {
+     "n": 1003,
+     "wins": 352,
+     "wr": 35.09,
+     "delta": -1.62
+    },
+    "snuff": {
+     "n": 1927,
+     "wins": 1068,
+     "wr": 55.42,
+     "delta": -3.07
+    },
+    "keeper": {
+     "n": 496,
+     "wins": 169,
+     "wr": 34.07,
+     "delta": -2.64
+    }
+   },
+   "rank": 35
+  },
+  {
+   "id": "keyuan",
+   "name": "柯远",
+   "appearances": 3781,
+   "rawWr": 41.29,
+   "delta": -2.69,
+   "ci95": 1.47,
+   "tier": "T2",
+   "roles": {
+    "keeper": {
+     "n": 474,
+     "wins": 124,
+     "wr": 26.16,
+     "delta": -10.56
+    },
+    "loner": {
+     "n": 429,
+     "wins": 18,
+     "wr": 4.2,
+     "delta": -0.6
+    },
+    "snuff": {
+     "n": 1890,
+     "wins": 1061,
+     "wr": 56.14,
+     "delta": -2.35
+    },
+    "guard": {
+     "n": 988,
+     "wins": 358,
+     "wr": 36.23,
+     "delta": -0.48
+    }
+   },
+   "rank": 36
+  },
+  {
+   "id": "wenbo",
+   "name": "温伯",
+   "appearances": 3779,
+   "rawWr": 40.99,
+   "delta": -2.73,
+   "ci95": 1.48,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 937,
+     "wins": 352,
+     "wr": 37.57,
+     "delta": 0.85
+    },
+    "snuff": {
+     "n": 1904,
+     "wins": 1024,
+     "wr": 53.78,
+     "delta": -4.71
+    },
+    "keeper": {
+     "n": 468,
+     "wins": 160,
+     "wr": 34.19,
+     "delta": -2.53
+    },
+    "loner": {
+     "n": 470,
+     "wins": 13,
+     "wr": 2.77,
+     "delta": -2.03
+    }
+   },
+   "rank": 37
+  },
+  {
+   "id": "gugu",
+   "name": "古菇",
+   "appearances": 3700,
+   "rawWr": 40.51,
+   "delta": -2.98,
+   "ci95": 1.49,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1859,
+     "wins": 1030,
+     "wr": 55.41,
+     "delta": -3.09
+    },
+    "guard": {
+     "n": 913,
+     "wins": 285,
+     "wr": 31.22,
+     "delta": -5.5
+    },
+    "keeper": {
+     "n": 446,
+     "wins": 148,
+     "wr": 33.18,
+     "delta": -3.53
+    },
+    "loner": {
+     "n": 482,
+     "wins": 36,
+     "wr": 7.47,
+     "delta": 2.68
+    }
+   },
+   "rank": 38
+  },
+  {
+   "id": "miniang",
+   "name": "蜜娘",
+   "appearances": 3717,
+   "rawWr": 40.92,
+   "delta": -3.13,
+   "ci95": 1.47,
+   "tier": "T2",
+   "roles": {
+    "guard": {
+     "n": 906,
+     "wins": 302,
+     "wr": 33.33,
+     "delta": -3.38
+    },
+    "snuff": {
+     "n": 1894,
+     "wins": 1071,
+     "wr": 56.55,
+     "delta": -1.94
+    },
+    "keeper": {
+     "n": 479,
+     "wins": 139,
+     "wr": 29.02,
+     "delta": -7.7
+    },
+    "loner": {
+     "n": 438,
+     "wins": 9,
+     "wr": 2.05,
+     "delta": -2.74
+    }
+   },
+   "rank": 39
+  },
+  {
+   "id": "wutie",
+   "name": "吴铁",
+   "appearances": 3768,
+   "rawWr": 40.02,
+   "delta": -3.5,
+   "ci95": 1.48,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1841,
+     "wins": 979,
+     "wr": 53.18,
+     "delta": -5.31
+    },
+    "guard": {
+     "n": 985,
+     "wins": 323,
+     "wr": 32.79,
+     "delta": -3.92
+    },
+    "keeper": {
+     "n": 489,
+     "wins": 180,
+     "wr": 36.81,
+     "delta": 0.09
+    },
+    "loner": {
+     "n": 453,
+     "wins": 26,
+     "wr": 5.74,
+     "delta": 0.95
+    }
+   },
+   "rank": 40
+  },
+  {
+   "id": "luoqi",
+   "name": "骆七",
+   "appearances": 3796,
+   "rawWr": 39.96,
+   "delta": -3.57,
+   "ci95": 1.44,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1895,
+     "wins": 1066,
+     "wr": 56.25,
+     "delta": -2.24
+    },
+    "loner": {
+     "n": 482,
+     "wins": 5,
+     "wr": 1.04,
+     "delta": -3.75
+    },
+    "guard": {
+     "n": 922,
+     "wins": 306,
+     "wr": 33.19,
+     "delta": -3.53
+    },
+    "keeper": {
+     "n": 497,
+     "wins": 140,
+     "wr": 28.17,
+     "delta": -8.55
+    }
+   },
+   "rank": 41
+  },
+  {
+   "id": "cuidou",
+   "name": "崔豆",
+   "appearances": 3636,
+   "rawWr": 38.86,
+   "delta": -4.5,
+   "ci95": 1.46,
+   "tier": "T2",
+   "roles": {
+    "keeper": {
+     "n": 463,
+     "wins": 108,
+     "wr": 23.33,
+     "delta": -13.39
+    },
+    "guard": {
+     "n": 904,
+     "wins": 289,
+     "wr": 31.97,
+     "delta": -4.75
+    },
+    "snuff": {
+     "n": 1799,
+     "wins": 1008,
+     "wr": 56.03,
+     "delta": -2.46
+    },
+    "loner": {
+     "n": 470,
+     "wins": 8,
+     "wr": 1.7,
+     "delta": -3.09
+    }
+   },
+   "rank": 42
+  },
+  {
+   "id": "zhaisheng",
+   "name": "翟升",
+   "appearances": 3861,
+   "rawWr": 39.32,
+   "delta": -4.53,
+   "ci95": 1.45,
+   "tier": "T2",
+   "roles": {
+    "snuff": {
+     "n": 1964,
+     "wins": 1056,
+     "wr": 53.77,
+     "delta": -4.72
+    },
+    "guard": {
+     "n": 938,
+     "wins": 303,
+     "wr": 32.3,
+     "delta": -4.41
+    },
+    "keeper": {
+     "n": 482,
+     "wins": 137,
+     "wr": 28.42,
+     "delta": -8.29
+    },
+    "loner": {
+     "n": 477,
+     "wins": 22,
+     "wr": 4.61,
+     "delta": -0.18
+    }
+   },
+   "rank": 43
+  },
+  {
+   "id": "tiange",
+   "name": "田格",
+   "appearances": 3801,
+   "rawWr": 38.62,
+   "delta": -5.01,
+   "ci95": 1.42,
+   "tier": "T3",
+   "roles": {
+    "snuff": {
+     "n": 1926,
+     "wins": 1069,
+     "wr": 55.5,
+     "delta": -2.99
+    },
+    "guard": {
+     "n": 931,
+     "wins": 277,
+     "wr": 29.75,
+     "delta": -6.96
+    },
+    "keeper": {
+     "n": 454,
+     "wins": 117,
+     "wr": 25.77,
+     "delta": -10.95
+    },
+    "loner": {
+     "n": 490,
+     "wins": 5,
+     "wr": 1.02,
+     "delta": -3.77
+    }
+   },
+   "rank": 44
+  },
+  {
+   "id": "dinggou",
+   "name": "丁钩",
+   "appearances": 3746,
+   "rawWr": 37.72,
+   "delta": -6.13,
+   "ci95": 1.44,
+   "tier": "T3",
+   "roles": {
+    "snuff": {
+     "n": 1906,
+     "wins": 1010,
+     "wr": 52.99,
+     "delta": -5.5
+    },
+    "guard": {
+     "n": 918,
+     "wins": 294,
+     "wr": 32.03,
+     "delta": -4.69
+    },
+    "loner": {
+     "n": 463,
+     "wins": 8,
+     "wr": 1.73,
+     "delta": -3.06
+    },
+    "keeper": {
+     "n": 459,
+     "wins": 101,
+     "wr": 22.0,
+     "delta": -14.71
+    }
+   },
+   "rank": 45
+  },
+  {
+   "id": "ali",
+   "name": "阿璃",
+   "appearances": 3700,
+   "rawWr": 37.08,
+   "delta": -6.5,
+   "ci95": 1.46,
+   "tier": "T3",
+   "roles": {
+    "snuff": {
+     "n": 1856,
+     "wins": 953,
+     "wr": 51.35,
+     "delta": -7.14
+    },
+    "keeper": {
+     "n": 479,
+     "wins": 149,
+     "wr": 31.11,
+     "delta": -5.61
+    },
+    "loner": {
+     "n": 470,
+     "wins": 17,
+     "wr": 3.62,
+     "delta": -1.17
+    },
+    "guard": {
+     "n": 895,
+     "wins": 253,
+     "wr": 28.27,
+     "delta": -8.45
+    }
+   },
+   "rank": 46
+  },
+  {
+   "id": "yindi",
+   "name": "殷滴",
+   "appearances": 3847,
+   "rawWr": 36.34,
+   "delta": -6.93,
+   "ci95": 1.41,
+   "tier": "T3",
+   "roles": {
+    "snuff": {
+     "n": 1881,
+     "wins": 986,
+     "wr": 52.42,
+     "delta": -6.07
+    },
+    "loner": {
+     "n": 493,
+     "wins": 10,
+     "wr": 2.03,
+     "delta": -2.76
+    },
+    "guard": {
+     "n": 966,
+     "wins": 284,
+     "wr": 29.4,
+     "delta": -7.32
+    },
+    "keeper": {
+     "n": 507,
+     "wins": 118,
+     "wr": 23.27,
+     "delta": -13.44
+    }
+   },
+   "rank": 47
+  },
+  {
+   "id": "wuqiao",
+   "name": "乌橇",
+   "appearances": 3732,
+   "rawWr": 36.17,
+   "delta": -7.32,
+   "ci95": 1.46,
+   "tier": "T3",
+   "roles": {
+    "snuff": {
+     "n": 1874,
+     "wins": 927,
+     "wr": 49.47,
+     "delta": -9.03
+    },
+    "guard": {
+     "n": 928,
+     "wins": 280,
+     "wr": 30.17,
+     "delta": -6.54
+    },
+    "loner": {
+     "n": 486,
+     "wins": 18,
+     "wr": 3.7,
+     "delta": -1.09
+    },
+    "keeper": {
+     "n": 444,
+     "wins": 125,
+     "wr": 28.15,
+     "delta": -8.56
+    }
+   },
+   "rank": 48
+  },
+  {
+   "id": "jichi",
+   "name": "季齿",
+   "appearances": 3689,
+   "rawWr": 36.16,
+   "delta": -7.46,
+   "ci95": 1.47,
+   "tier": "T3",
+   "roles": {
+    "snuff": {
+     "n": 1838,
+     "wins": 907,
+     "wr": 49.35,
+     "delta": -9.14
+    },
+    "guard": {
+     "n": 925,
+     "wins": 269,
+     "wr": 29.08,
+     "delta": -7.64
+    },
+    "keeper": {
+     "n": 470,
+     "wins": 149,
+     "wr": 31.7,
+     "delta": -5.01
+    },
+    "loner": {
+     "n": 456,
+     "wins": 9,
+     "wr": 1.97,
+     "delta": -2.82
+    }
+   },
+   "rank": 49
+  },
+  {
+   "id": "houyuan",
+   "name": "候远",
+   "appearances": 3825,
+   "rawWr": 34.82,
+   "delta": -8.72,
+   "ci95": 1.41,
+   "tier": "T3",
+   "roles": {
+    "guard": {
+     "n": 971,
+     "wins": 259,
+     "wr": 26.67,
+     "delta": -10.04
+    },
+    "keeper": {
+     "n": 479,
+     "wins": 133,
+     "wr": 27.77,
+     "delta": -8.95
+    },
+    "snuff": {
+     "n": 1898,
+     "wins": 938,
+     "wr": 49.42,
+     "delta": -9.07
+    },
+    "loner": {
+     "n": 477,
+     "wins": 2,
+     "wr": 0.42,
+     "delta": -4.37
+    }
+   },
+   "rank": 50
+  },
+  {
+   "id": "ruanxiang",
+   "name": "阮香",
+   "appearances": 3847,
+   "rawWr": 33.58,
+   "delta": -10.15,
+   "ci95": 1.41,
+   "tier": "T3",
+   "roles": {
+    "snuff": {
+     "n": 1931,
+     "wins": 901,
+     "wr": 46.66,
+     "delta": -11.83
+    },
+    "loner": {
+     "n": 472,
+     "wins": 14,
+     "wr": 2.97,
+     "delta": -1.83
+    },
+    "keeper": {
+     "n": 464,
+     "wins": 99,
+     "wr": 21.34,
+     "delta": -15.38
+    },
+    "guard": {
+     "n": 980,
+     "wins": 278,
+     "wr": 28.37,
+     "delta": -8.35
+    }
+   },
+   "rank": 51
+  }
+ ]
+}

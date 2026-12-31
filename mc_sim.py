@@ -1868,6 +1868,8 @@ import os
 import subprocess
 
 ROLES = ('主公', '忠臣', '反贼', '内奸')
+# 统一评估规范（eval/SPEC.md）的逐座位记录格式，eval/score.py 读取
+SEATS_HEADER = ['game', 'seat', 'hero_id', 'hero_name', 'role', 'won', 'timeout']
 
 def run_warmup_8p(ids, meta_map, seed, iterations=2, games_per_iter=2000):
     global HERO_THREAT
@@ -1900,7 +1902,13 @@ def run_warmup_8p(ids, meta_map, seed, iterations=2, games_per_iter=2000):
     return HERO_THREAT
 
 def run_8p_chunk(args):
-    chunk_games, chunk_seed, ids, meta_map, threat_map = args
+    chunk_games, chunk_seed, ids, meta_map, threat_map = args[:5]
+    seats_path = args[5] if len(args) > 5 else None
+    seats_f = None
+    if seats_path:
+        seats_f = open(seats_path, 'w', encoding='utf-8', newline='')
+        seats_w = csv.writer(seats_f)
+        seats_w.writerow(SEATS_HEADER)
     global HERO_THREAT
     HERO_THREAT = threat_map
     random.seed(chunk_seed)
@@ -1910,13 +1918,18 @@ def run_8p_chunk(args):
     dist8 = {'主忠': 0, '反贼': 0, '内奸': 0, '其他': 0, '超时': 0}
     other8 = ['忠臣', '忠臣', '反贼', '反贼', '反贼', '反贼', '内奸']
 
-    for _ in range(chunk_games):
+    for gi in range(chunk_games):
         sample = random.sample(ids, 8)
         tail = other8[:]
         random.shuffle(tail)
         roles = ['主公'] + tail
         game = Game(sample, [], meta_map, max_rounds=28, mode='id8', roles=roles)
         w = game.play()
+        if seats_f:
+            gid_str = f'{chunk_seed}-{gi}'
+            for pl in game.players:
+                seats_w.writerow([gid_str, pl.seat, pl.id, pl.name, pl.role,
+                                  0 if w is None else int(role_won(pl.role, w)), int(w is None)])
         if w is None:
             # 超时平局：不计胜负、不计出场与身份分母（meta 单独报告超时局数）
             dist8['超时'] += 1
@@ -1940,6 +1953,8 @@ def run_8p_chunk(args):
             srole[pl.id][pl.role][1] += 1
             if won:
                 srole[pl.id][pl.role][0] += 1
+    if seats_f:
+        seats_f.close()
     return st, srole, dist8
 
 def tier_from_delta(delta):
@@ -1987,6 +2002,8 @@ def main():
                         help='可选：equilibrium 模式下读取/写入固定威胁表的路径，便于复测沿用同一份威胁表')
     parser.add_argument('--out-json', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mc_results_8p.json'))
     parser.add_argument('--out-csv', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mc_results_8p.csv'))
+    parser.add_argument('--out-seats', default=None,
+                        help='另存逐座位记录 CSV（eval/SPEC.md 格式），供 eval/score.py 统一计分')
     parser.add_argument('--shard-threat', default=None, help=argparse.SUPPRESS)
     parser.add_argument('--shard-out', default=None, help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -2002,7 +2019,7 @@ def main():
     if args.shard_threat and args.shard_out:
         with open(args.shard_threat, 'r', encoding='utf-8') as tf:
             threat_map = json.load(tf)
-        st, srole, dist8 = run_8p_chunk((args.games, args.seed, ids, meta_map, threat_map))
+        st, srole, dist8 = run_8p_chunk((args.games, args.seed, ids, meta_map, threat_map, args.out_seats))
         with open(args.shard_out, 'w', encoding='utf-8') as sf:
             json.dump({'st': st, 'srole': srole, 'dist8': dist8}, sf, ensure_ascii=False)
         return
@@ -2030,8 +2047,11 @@ def main():
             tasks.append((cg, args.seed + 100003 * (i + 1), ids, meta_map, threat_map))
 
     t1 = time.time()
+    seat_paths = []
     if args.workers == 1:
-        parts = [run_8p_chunk(tasks[0])]
+        if args.out_seats:
+            seat_paths.append(args.out_seats + '.part0')
+        parts = [run_8p_chunk(tasks[0] + ((seat_paths[0],) if seat_paths else ()))]
     elif getattr(args, 'shard_out', None):
         parts = [run_8p_chunk(tasks[0])]
     else:
@@ -2055,6 +2075,10 @@ def main():
                     '--shard-threat', threat_path,
                     '--shard-out', op,
                 ]
+                if args.out_seats:
+                    sp = args.out_seats + f'.part{idx}'
+                    seat_paths.append(sp)
+                    cmd += ['--out-seats', sp]
                 procs.append(subprocess.Popen(cmd))
             for idx, proc in enumerate(procs):
                 rc = proc.wait()
@@ -2064,6 +2088,13 @@ def main():
                 with open(op, 'r', encoding='utf-8') as sf:
                     d = json.load(sf)
                 parts.append((d['st'], d['srole'], d['dist8']))
+    if args.out_seats:
+        with open(args.out_seats, 'w', encoding='utf-8', newline='') as out:
+            for k, sp in enumerate(seat_paths):
+                with open(sp, 'r', encoding='utf-8') as f:
+                    lines = f.readlines()
+                out.writelines(lines if k == 0 else lines[1:])
+                os.remove(sp)
     t2 = time.time()
 
     s8 = {gid: {'w': 0, 'n': 0, 'dmg': 0, 'taken': 0, 'draw': 0, 'rounds': 0, 'mitig': 0, 'kills': 0} for gid in ids}

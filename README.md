@@ -2,6 +2,21 @@
 
 本项目为《王者荣耀》同人三国杀 DIY（51 张现役武将，来源：Google Drive `当前牌面`）的量化评测平台，响应 [Issue #1](https://github.com/XiaoYueDev/sgs-diy-eval/issues/1) 的统一评估口径。
 
+## 统一强度评估规范（与潮灯夜共用）
+
+三国杀 DIY 和潮灯夜用同一套评估方法，规范见 [`eval/SPEC.md`](eval/SPEC.md)：八人局、随机身份与角色（DRAFT=0）、身份调整胜率差 Δ、95% 区间、T0–T3 分档、超时不计、固定打法为主指标。两边引擎各自输出逐座位记录，统一用 `eval/score.py` 计分。
+
+```bash
+# 三国杀 DIY
+python3 mc_sim.py --games 24000 --seed 20261231 --threat-mode fixed --out-seats seats_sgs.csv
+python3 eval/score.py seats_sgs.csv --out eval/results/sgs_8p.json --md eval/results/sgs_8p.md
+# 潮灯夜（需要 chaodengye 仓库）
+node eval/adapters/chaodengye_seats.js ../chaodengye --games 24000 --out seats_cd.csv --meta cd_meta.json
+python3 eval/score.py seats_cd.csv --meta cd_meta.json --out eval/results/chaodengye_8p.json --md eval/results/chaodengye_8p.md
+```
+
+最新结果：[`eval/results/sgs_8p.md`](eval/results/sgs_8p.md) · [`eval/results/chaodengye_8p.md`](eval/results/chaodengye_8p.md)
+
 ## 复现方式
 
 主指标（固定威胁，全员 1.0）：
