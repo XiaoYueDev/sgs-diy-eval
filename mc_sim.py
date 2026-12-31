@@ -604,6 +604,7 @@ class Game:
         if target.id == 'wzry-041' and target.state.get('yao_yang', True) and is_normal_trick(c_name) and src.team != target.team:
             target.state['yao_yang'] = False
             target.mitigated += 1
+            self.draw(target, 1)  # 2026-12-31 卡面：【鹿灵】阳取消并摸一张牌
             return False
         if src.team != target.team and (is_slash(c_name) or c_name in ('决斗', '南蛮入侵', '万箭齐发', '火攻')):
             for zh in self.allies_of(target, include_self=True):
@@ -710,8 +711,15 @@ class Game:
             target.shield -= absorb
             amt -= absorb
             target.mitigated += absorb
-            if target.id == 'wzry-065' and target.shield == 0 and src and src.alive and src is not target:
-                if not any(dn == '乐不思蜀' for _, dn in src.delays):
+            if target.id == 'wzry-065' and target.shield == 0 and src and src.alive and src is not target and src.team != target.team:
+                # 2026-12-31 卡面：破盾后可以弃置一张牌，视为对伤害来源使用【乐不思蜀】
+                pay = None
+                if target.hand:
+                    pay = target.hand.pop(self.pick_discard_idx(target))
+                    self.discard_from_hand(target, pay)
+                elif target.equip_count():
+                    pay = self.lose_any_card(target, prefer_equip=True)
+                if pay is not None and not any(dn == '乐不思蜀' for _, dn in src.delays):
                     src.delays.append((('S', 6, '乐不思蜀'), '乐不思蜀'))
             if amt <= 0:
                 return 0
@@ -948,7 +956,8 @@ class Game:
         if src.id == 'wzry-045' and src.state.get('in_own_turn') and 'sheji' not in src.once_play:
             src.once_play.add('sheji')
             x = src.attack_range()
-            peek = [self.draw_one_raw() for _ in range(min(x, 6))]
+            # 2026-12-31 卡面：【射击】观看牌堆顶的 1+X 张牌（X 为攻击范围）
+            peek = [self.draw_one_raw() for _ in range(min(1 + x, 7))]
             bi = next((i for i, c in enumerate(peek) if card_cat(c[2]) == 'basic'), None)
             if bi is not None:
                 src.hand.append(peek.pop(bi))
