@@ -8,7 +8,7 @@
 引擎（任一游戏） ──逐座位记录 CSV──▶ eval/score.py ──▶ 结果 JSON / CSV / Markdown
 ```
 
-- 三国杀 DIY：`python3 mc_sim.py --games 24000 --seed 20261231 --threat-mode fixed --out-seats seats.csv`
+- 三国杀 DIY：`python3 mc_sim.py --games 24000 --seed 20261231 --threat-mode fixed --out-seats seats.csv`（同时写出元数据 `seats.meta.json`）
 - 潮灯夜：`node eval/adapters/chaodengye_seats.js <chaodengye 目录> --games 24000 --seed 20261231 --out seats.csv --meta meta.json`（可用 `--shard i/k` 多进程分片，合并 CSV 时去掉重复表头）
 - 计分：`python3 eval/score.py seats.csv --meta meta.json --out results.json --csv results.csv --md results.md`
 
@@ -45,7 +45,7 @@ UTF-8 CSV，一局一个座位一行：
 - **身份调整胜率差**：Δ = Σ_r n_r × (p_r − p̄_r) / Σ_r n_r × 100（百分点）
   —— 角色比"同身份的平均水平"多赢多少。随机发身份时排名接近原始胜率，但去掉了身份运气和阵营强弱的影响，两个游戏的数字才能放在同一把尺子上。
 - **95% 区间**：1.96 × √( Σ_r (n_r/N)² × p_r(1−p_r)/n_r ) × 100。24,000 局八人局时约 ±1.1～±1.5。
-- **参考列**：原始胜率、各身份 Δ、场均伤害等，不参与分档。
+- **参考列**：原始胜率（胜场 ÷ 出场，不做 Wilson 等修正）、各身份 Δ、场均伤害等，不参与分档。
 
 ## 5. 分档
 

@@ -9,7 +9,7 @@
 ```bash
 # 三国杀 DIY
 python3 mc_sim.py --games 24000 --seed 20261231 --threat-mode fixed --out-seats seats_sgs.csv
-python3 eval/score.py seats_sgs.csv --out eval/results/sgs_8p.json --md eval/results/sgs_8p.md
+python3 eval/score.py seats_sgs.csv --meta seats_sgs.meta.json --out eval/results/sgs_8p.json --md eval/results/sgs_8p.md
 # 潮灯夜（需要 chaodengye 仓库）
 node eval/adapters/chaodengye_seats.js ../chaodengye --games 24000 --out seats_cd.csv --meta cd_meta.json
 python3 eval/score.py seats_cd.csv --meta cd_meta.json --out eval/results/chaodengye_8p.json --md eval/results/chaodengye_8p.md
