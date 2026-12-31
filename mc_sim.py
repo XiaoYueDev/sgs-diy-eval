@@ -1957,6 +1957,11 @@ def run_8p_chunk(args):
         seats_f.close()
     return st, srole, dist8
 
+def seats_meta_path(seats_path):
+    """seats_sgs.csv → seats_sgs.meta.json"""
+    root, _ = os.path.splitext(seats_path)
+    return root + '.meta.json'
+
 def tier_from_delta(delta):
     if delta >= 12.0:
         return 'T0'
@@ -2003,7 +2008,7 @@ def main():
     parser.add_argument('--out-json', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mc_results_8p.json'))
     parser.add_argument('--out-csv', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mc_results_8p.csv'))
     parser.add_argument('--out-seats', default=None,
-                        help='另存逐座位记录 CSV（eval/SPEC.md 格式），供 eval/score.py 统一计分')
+                        help='另存逐座位记录 CSV（eval/SPEC.md 格式）和同名 .meta.json 元数据，供 eval/score.py 统一计分')
     parser.add_argument('--shard-threat', default=None, help=argparse.SUPPRESS)
     parser.add_argument('--shard-out', default=None, help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -2125,7 +2130,9 @@ def main():
     for gid in ids:
         a = s8[gid]
         n_tot = a['n']
-        raw_wr, raw_ci = wilson_ci(a['w'], n_tot)
+        # 原始胜率用纯胜率（胜场/出场），与 eval/score.py 的 rawWr 一致；区间仍用 Wilson 半宽
+        raw_wr = round(a['w'] / n_tot * 100, 2) if n_tot else 0.0
+        _, raw_ci = wilson_ci(a['w'], n_tot)
 
         # Identity-adjusted win-rate diff Delta (percentage points)
         delta_sum = 0.0
@@ -2240,6 +2247,16 @@ def main():
     }
     with open(args.out_json, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
+
+    if args.out_seats:
+        # 与逐座位记录配套的元数据（eval/SPEC.md 第 3 节），供 eval/score.py --meta 使用
+        seats_meta = {
+            'engine': 'sgs-diy-eval mc_sim.py', 'commit': commit, 'dirty': dirty, 'seed': args.seed,
+            'players': 8, 'draft': 0, 'games': args.games, 'workers': args.workers,
+            'threatMode': args.threat_mode, 'maxRounds': 28,
+        }
+        with open(seats_meta_path(args.out_seats), 'w', encoding='utf-8') as f:
+            json.dump(seats_meta, f, ensure_ascii=False, indent=1)
 
     print(f"\nFinished {args.games} 8p games in {t2 - t0:.1f}s (sim {t2 - t1:.1f}s)")
     print(f"Faction dist: {dist8}")

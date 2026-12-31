@@ -1,14 +1,14 @@
 {
  "meta": {
-  "commit": "172a985",
+  "engine": "sgs-diy-eval mc_sim.py",
+  "commit": "384133f",
   "dirty": false,
   "seed": 20261231,
-  "workers": 8,
-  "threatMode": "fixed",
-  "engine": "sgs-diy-eval mc_sim.py",
   "players": 8,
   "draft": 0,
   "games": 24000,
+  "workers": 8,
+  "threatMode": "fixed",
   "maxRounds": 28
  },
  "summary": {

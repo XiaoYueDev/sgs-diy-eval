@@ -1,7 +1,7 @@
 # 强度评估结果（统一规范 v1.0）
 
 - engine: `sgs-diy-eval mc_sim.py`
-- commit: `172a985`
+- commit: `384133f`
 - dirty: `False`
 - seed: `20261231`
 - players: `8`
