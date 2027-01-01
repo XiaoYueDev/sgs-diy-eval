@@ -148,7 +148,11 @@ class Player:
         return 1
 
     def hand_limit(self):
-        return max(0, max(0, self.hp) - len(self.tokens['械_武将']))
+        lim = max(0, max(0, self.hp) - len(self.tokens['械_武将']))
+        # 明世隐【临卦】黑色“卦”：其手牌上限-1
+        if any(is_black(c) for c in self.tokens['卦']):
+            lim -= 1
+        return max(0, lim)
 
 
 
@@ -173,12 +177,12 @@ def target_value(game, src, tgt, card_name='杀', est_dmg=1):
     if card_name == '杀':
         if tgt.id == 'wzry-037':
             return -10.0  # 虞姬 immune to normal 杀
-        if tgt.armor and tgt.armor[2] == '藤甲':
+        if tgt.armor and tgt.armor[2] == '藤甲' and not game.has_black_gua(tgt):
             return -8.0
-    if card_name in ('杀', '火杀', '雷杀') and tgt.armor and tgt.armor[2] == '仁王':
+    if card_name in ('杀', '火杀', '雷杀') and tgt.armor and tgt.armor[2] == '仁王' and not game.has_black_gua(tgt):
         # checked at call site for black
         v -= 0.8
-    if tgt.armor and tgt.armor[2] == '藤甲' and card_name == '火杀':
+    if tgt.armor and tgt.armor[2] == '藤甲' and card_name == '火杀' and not game.has_black_gua(tgt):
         v += 4.0  # fire bonus!
     if tgt.id == 'wzry-019' and tgt.tokens['星削']:
         v += 0.6
@@ -256,14 +260,25 @@ class Game:
                         o.tokens['塔'].append(self.draw_one_raw())
             elif p.id == 'wzry-057':
                 p.cur_faction = '战'
+            elif p.id == 'wzry-073':
+                # 韩信【夺命】：游戏开始时，将牌堆顶十三张牌置于武将牌上，称为“枪”
+                p.tokens['枪'] = [self.draw_one_raw() for _ in range(13)]
             self.draw(p, 4, count_stat=False)
 
         for p in self.players:
             if p.id == 'wzry-070':
                 p.state['decree'] = 'attack'   # 王权初始法令：剑为攻
-                self.draw(p, 1)                # 2027-01-01 调整：颁布法令并摸一张牌
             elif p.id == 'wzry-068':
                 p.state['sunquan_melee'] = False
+            elif p.id == 'wzry-074':
+                # 张良【操纵】：游戏开始时选择一名其他角色并声明一种牌的类别（AI：高威胁敌人 + 基本牌）
+                cands_z = self.enemies_of(p)
+                if not cands_z:
+                    cands_z = [o for o in self.players if o is not p]
+                if cands_z:
+                    p.state['caozong_target'] = max(cands_z, key=lambda o: (get_threat(o.id), len(o.hand)))
+                p.state['caozong_cat'] = 'basic'
+                p.state['caozong_draws'] = 0
 
     def armory_cap(self):
         return max(4, len(self.alive_players()))
@@ -411,6 +426,54 @@ class Game:
             d -= a.state['rf_dist']
         return max(1, d)
 
+    # ===== 明世隐“卦”辅助 =====
+    def has_red_gua(self, p):
+        return any(is_red(c) for c in p.tokens['卦'])
+
+    def has_black_gua(self, p):
+        return any(is_black(c) for c in p.tokens['卦'])
+
+    def slash_in_range(self, a, b):
+        """红“卦”持有者使用【杀】无距离限制。"""
+        if self.has_red_gua(a):
+            return True
+        return self.in_range(a, b)
+
+    def ming_use_gua_as_dodge(self, p):
+        """明世隐可以将场上一张黑色“卦”当【闪】使用或打出。"""
+        if p.id != 'wzry-071':
+            return False
+        for o in self.alive_players():
+            for gi, gc in enumerate(o.tokens['卦']):
+                if is_black(gc):
+                    o.tokens['卦'].pop(gi)
+                    self.discard.append(gc)
+                    return True
+        return False
+
+    # ===== 韩信【夺命】“枪”辅助 =====
+    def hanxin_can_duming(self, p):
+        return (p.id == 'wzry-073' and p.alive and bool(p.tokens['枪'])
+                and p.state.get('duoming_turn', -1) != self.turn_seq)
+
+    def hanxin_play_qiang_dodge(self, p):
+        """韩信打出一张“枪”中的【闪】，并结算【夺命】后续。"""
+        qi = next((i for i, c in enumerate(p.tokens['枪']) if c[2] == '闪'), None)
+        if qi is None:
+            return False
+        gc = p.tokens['枪'].pop(qi)
+        self.discard.append(gc)
+        self.record_card_use(p, gc)
+        p.state['duoming_turn'] = self.turn_seq
+        if p.state.get('in_own_turn'):
+            p.shield += 1
+        else:
+            cur = self.cur_turn_player
+            if (cur is not None and cur.alive and cur is not p and cur.team != p.team
+                    and self.slash_in_range(p, cur)):
+                self.resolve_slash(p, cur, ('S', 7, '杀'), counted=False)
+        return True
+
     def in_range(self, a, b):
         if a is b:
             return False
@@ -490,6 +553,63 @@ class Game:
         if p.id == 'wzry-044' and 'zuolun' not in p.once_round:
             p.once_round.add('zuolun')
             self.draw(p, 1)
+        # 墨子【兼爱】：当你失去装备区里的武器牌后，你获得1点护盾（辅势力技）
+        if p.id == 'wzry-072' and p.cur_faction == '辅' and slot == 'weapon':
+            p.shield += 1
+
+    def move_equip(self, owner, slot, receiver):
+        """将 owner 装备区的一张牌移动到 receiver 的同名装备区（替换时旧牌进弃牌堆）。"""
+        c = getattr(owner, slot)
+        setattr(owner, slot, None)
+        self.on_lose_equip(owner, slot)
+        old = getattr(receiver, slot)
+        if old:
+            self.discard.append(old)
+            self.on_lose_equip(receiver, slot)
+        setattr(receiver, slot, c)
+        return c
+
+    def mo_jianai(self, src, target, amt):
+        """墨子【兼爱】AI：决定是否防止伤害并移动场上一张牌。返回 True 表示已防止并执行移动。"""
+        enemies = set(self.enemies_of(src))
+        allies = [o for o in self.allies_of(src, include_self=True) if o.alive]
+        target_is_ally = target in allies
+        # 对敌人的致命一击不防止
+        if not target_is_ally and target.hp <= amt:
+            return False
+        slots = ('weapon', 'armor', 'plus1', 'minus1')
+        # 方案A：移动敌人的装备给墨子或友方
+        eq_sources = []
+        if target in enemies:
+            for slot in slots:
+                if getattr(target, slot):
+                    eq_sources.append((target, slot))
+        for e in self.alive_players():
+            if e in enemies and e is not target:
+                for slot in slots:
+                    if getattr(e, slot):
+                        eq_sources.append((e, slot))
+        eq_sources.sort(key=lambda x: (0 if x[0] is target else 1, 0 if x[1] in ('armor', 'weapon') else 1))
+        for owner, slot in eq_sources:
+            for r in [src] + [a for a in allies if a is not src]:
+                if r is owner or not r.alive:
+                    continue
+                if getattr(r, slot) is None:
+                    self.move_equip(owner, slot, r)
+                    return True
+        # 方案B：把墨子自己的装备移给友方（摸两张牌；失去武器还会获得1点护盾）
+        if src.equip_count() >= 2 or (src.equip_count() >= 1 and (src.hp >= 3 or target_is_ally)):
+            for slot in ('weapon', 'armor', 'plus1', 'minus1'):
+                if not getattr(src, slot):
+                    continue
+                for a in allies:
+                    if a is src or not a.alive:
+                        continue
+                    if getattr(a, slot) is None:
+                        self.move_equip(src, slot, a)
+                        self.draw(src, 2)
+                        return True
+        return False
 
     def discard_from_hand(self, p, c, out_of_discard=False):
         self.discard.append(c)
@@ -588,6 +708,17 @@ class Game:
                     self.armory.append(c)
                 except ValueError:
                     pass
+
+        # 张良【操纵】使命：目标角色使用或打出声明类别的牌时，张良摸一张；累计四张后获得〖言灵〗
+        for zl in self.alive_players():
+            if zl.id == 'wzry-074' and zl is not p and zl.mission == 'active':
+                zct = zl.state.get('caozong_target')
+                if zct is p and card_cat(c[2]) == zl.state.get('caozong_cat', 'basic'):
+                    self.draw(zl, 1)
+                    zl.state['caozong_draws'] = zl.state.get('caozong_draws', 0) + 1
+                    if zl.state['caozong_draws'] >= 4:
+                        zl.mission = 'success'
+                        zl.state['yanling'] = True
 
     def try_nullify(self, user, target):
         cands = self.allies_of(target, include_self=True)
@@ -697,7 +828,7 @@ class Game:
                     src.tokens['旌'].remove(c)
                     self.discard.append(c)
                 return 0
-        if target.armor and target.armor[2] == '藤甲' and elem == 'fire':
+        if target.armor and target.armor[2] == '藤甲' and elem == 'fire' and not self.has_black_gua(target):
             amt += 1
         if target.id == 'wzry-019':
             for _ in range(amt):
@@ -773,10 +904,19 @@ class Game:
             if amt <= 0:
                 return 0
 
+        # 墨子【兼爱】：辅势力技，当你对其他角色造成伤害时，可以防止此伤害并移动场上的一张牌
+        if (src and src.alive and src.id == 'wzry-072' and src.cur_faction == '辅'
+                and target is not src and target.alive):
+            if self.mo_jianai(src, target, amt):
+                target.mitigated += amt
+                return 0
+
         target.hp -= amt
         target.dmg_taken += amt
         if src and src.alive:
             src.dmg_dealt += amt
+            if src.id == 'wzry-072':
+                src.state['mo_damage_turn'] = True
             if self.mode != 'team' and target.role == '主公' and src is not target:
                 src.known_rebel = True
 
@@ -845,6 +985,25 @@ class Game:
                     if dh.alive and shi_cnt > amt:
                         self.draw(dh, shi_cnt - amt)
                     break
+        # 明世隐【临卦】红色“卦”：当其造成伤害后，其可以获得此“卦”并摸一张牌
+        if src and src.alive and src is not target and src.tokens['卦']:
+            for rc in [c for c in src.tokens['卦'] if is_red(c)]:
+                src.tokens['卦'].remove(rc)
+                src.hand.append(rc)
+                self.draw(src, 1)
+        # 明世隐【临卦】黑色“卦”：当其受到伤害后，明世隐可以获得此“卦”及其一张牌
+        if target.tokens['卦'] and target is not src:
+            blacks = [c for c in target.tokens['卦'] if is_black(c)]
+            if blacks:
+                ming = next((o for o in self.alive_players() if o.id == 'wzry-071' and o is not target), None)
+                if ming is not None:
+                    for bc in blacks:
+                        target.tokens['卦'].remove(bc)
+                        ming.hand.append(bc)
+                    if target.total_cards() > 0:
+                        got = self.lose_any_card(target)
+                        if got:
+                            ming.hand.append(got)
         if target.hp <= 0:
             self.handle_dying(target, src)
 
@@ -887,6 +1046,27 @@ class Game:
             p.limited_used.add('zhengyi'); p.hp = 1; p.marks['热'] = 3; return
         if p.id == 'wzry-060' and p.mission == 'active':
             p.mission = 'fail'; p.hp = 1; p.flipped = True; p.state['jingwei'] = True; return
+        if p.id == 'wzry-074' and p.mission == 'active':
+            # 张良【操纵】失败：回复1点体力，然后加1点体力上限（若仍未脱离濒死则继续求桃）
+            p.mission = 'fail'
+            p.hp += 1
+            p.max_hp += 1
+            if p.hp > 0:
+                return
+        # 明世隐【泰卦】：当有红色“卦”的角色进入濒死状态时，可以翻面并平衡体力，然后将所有“卦”置入弃牌堆
+        if p.hp <= 0 and self.has_red_gua(p):
+            ming = next((o for o in self.alive_players() if o.id == 'wzry-071' and o is not p), None)
+            if ming is not None and p in self.allies_of(ming, include_self=True):
+                new_hp = math.ceil((ming.hp + p.hp) / 2)
+                if new_hp >= 1:
+                    ming.flipped = not ming.flipped
+                    ming.hp = new_hp
+                    p.hp = new_hp
+                    for o in self.alive_players():
+                        if o.tokens['卦']:
+                            self.discard.extend(o.tokens['卦']); o.tokens['卦'].clear()
+                    if p.hp > 0:
+                        return
 
         while p.hp <= 0:
             saved = False
@@ -931,6 +1111,20 @@ class Game:
             zk_targets = [o for o in self.alive_players() if o is not p and self.dist(p, o) <= 1] if p.id == 'wzry-059' else []
             p.alive = False
             p.dead_round = self.round_num
+            # 死亡时清理武将牌上的牌（韩信“枪”、明世隐“卦”）
+            if p.tokens['枪']:
+                self.discard.extend(p.tokens['枪']); p.tokens['枪'].clear()
+            if p.tokens['卦']:
+                self.discard.extend(p.tokens['卦']); p.tokens['卦'].clear()
+            if p.id == 'wzry-071':
+                for o in self.alive_players():
+                    if o.tokens['卦']:
+                        self.discard.extend(o.tokens['卦']); o.tokens['卦'].clear()
+            # 张良【操纵】成功：所选角色死亡时获得〖言灵〗
+            for zl in self.alive_players():
+                if zl.id == 'wzry-074' and zl.mission == 'active' and zl.state.get('caozong_target') is p:
+                    zl.mission = 'success'
+                    zl.state['yanling'] = True
             if killer and killer.alive:
                 killer.kills += 1
                 if killer.id == 'wzry-019' and killer.tokens['星削']:
@@ -964,14 +1158,30 @@ class Game:
             self.check_win()
 
     def ask_dodge(self, target):
-        if target.armor and len(target.tokens['噬']) < 2 and target.armor[2] == '八卦':
+        if (target.armor and len(target.tokens['噬']) < 2 and target.armor[2] == '八卦'
+                and not self.has_black_gua(target)):
             j = self.judge(target)
             if is_red(j):
+                return True
+        # 韩信【夺命】：打出一张“枪”中的【闪】；若为他人回合且当前回合角色为敌人，可视为对其使用【杀】
+        if target.id == 'wzry-073' and self.hanxin_can_duming(target):
+            cur_t = self.cur_turn_player
+            hx_dodge = any(c[2] == '闪' for c in target.tokens['枪'])
+            hx_trigger = (cur_t is not None and cur_t is not target and cur_t.alive
+                          and cur_t.team != target.team and self.slash_in_range(target, cur_t))
+            if hx_dodge and hx_trigger and not target.state.get('in_own_turn'):
+                self.hanxin_play_qiang_dodge(target)
                 return True
         c = self.pop_card(target, lambda x: x[2] == '闪')
         if c:
             self.discard.append(c)
             self.record_card_use(target, c)
+            return True
+        if target.id == 'wzry-073' and self.hanxin_can_duming(target) and any(c[2] == '闪' for c in target.tokens['枪']):
+            if self.hanxin_play_qiang_dodge(target):
+                return True
+        # 明世隐可以将黑色“卦”当【闪】使用或打出
+        if target.id == 'wzry-071' and self.ming_use_gua_as_dodge(target):
             return True
         if target.id == 'wzry-061' and 'tianxiang_dodge' not in target.once_turn and 1 <= len(target.hand) <= 2:
             target.once_turn.add('tianxiang_dodge')
@@ -1081,12 +1291,14 @@ class Game:
                 self.draw(src, 1)
             if spend >= 3:
                 dmg_bonus += 1
-        if not zh_ignore_armor and target.armor and len(target.tokens['噬']) < 2 and target.armor[2] == '仁王' and is_black(card) and card[2] == '杀':
+        if (not zh_ignore_armor and target.armor and len(target.tokens['噬']) < 2 and target.armor[2] == '仁王'
+                and is_black(card) and card[2] == '杀' and not self.has_black_gua(target)):
             target.mitigated += 1
             if src.id == 'wzry-067':
                 self.draw(src, src.state.pop('qianghua_draw', 0))
             return False
-        if not zh_ignore_armor and target.armor and len(target.tokens['噬']) < 2 and target.armor[2] == '藤甲' and card[2] == '杀':
+        if (not zh_ignore_armor and target.armor and len(target.tokens['噬']) < 2 and target.armor[2] == '藤甲'
+                and card[2] == '杀' and not self.has_black_gua(target)):
             target.mitigated += 1
             if src.id == 'wzry-067':
                 self.draw(src, src.state.pop('qianghua_draw', 0))
@@ -1211,7 +1423,7 @@ class Game:
                 self.deal_damage(lq_pending, tgt_yz, 1, 'skill')
 
         for gb in self.alive_players():
-            if gb.id == 'wzry-053' and gb is not src and gb is not target and 'kongming' not in gb.once_turn and self.in_range(gb, src) and src.team != gb.team:
+            if gb.id == 'wzry-053' and gb is not src and gb is not target and 'kongming' not in gb.once_turn and self.slash_in_range(gb, src) and src.team != gb.team:
                 sc = self.pop_card(gb, lambda x: is_slash(x[2]))
                 if sc:
                     gb.once_turn.add('kongming')
@@ -1243,6 +1455,9 @@ class Game:
         p.state['daqiao_range_from'] = None
         p.state['misan_off'] = False
         p.state['yao_yang'] = True
+        p.state['beishui_nodist'] = False
+        p.state['mo_damage_turn'] = False
+        p.state['zl_targets'] = set()
         if p.id == 'wzry-067':
             p.state['qianghua_used_turn'] = False
         if p.id == 'wzry-003': p.marks['风'] = 0
@@ -1360,6 +1575,11 @@ class Game:
                 x69 = p.shield; p.shield = 0
                 self.deal_damage(p, min(es69, key=lambda o: o.hp), 1, 'skill')
                 self.draw(p, x69)
+        if p.id == 'wzry-071':
+            # 明世隐【临卦】准备阶段：获得所有“卦”
+            for o in self.alive_players():
+                if o.tokens['卦']:
+                    p.hand.extend(o.tokens['卦']); o.tokens['卦'].clear()
 
         if p.flipped:
             p.flipped = False
@@ -1400,6 +1620,9 @@ class Game:
                             self.draw(zj, 1); break
             self.discard.append(dc)
 
+        # 韩信【无我】：锁定技，若你有“枪”，你跳过摸牌阶段
+        if p.id == 'wzry-073' and p.tokens['枪']:
+            skip_draw = True
         if not skip_draw:
             extra_d = 0
             if p.id == 'wzry-056' and p.tokens['蜂']:
@@ -1449,6 +1672,9 @@ class Game:
             p.tokens['傀'].extend(p.hand); p.hand.clear()
         discarded_cnt = 0
         lim = p.hand_limit()
+        # 韩信【无我】：没有“枪”时跳过弃牌阶段
+        if p.id == 'wzry-073' and not p.tokens['枪']:
+            lim = 9999
         while len(p.hand) > lim:
             dc = p.hand.pop(self.pick_discard_idx(p))
             self.discard.append(dc)
@@ -1519,15 +1745,40 @@ class Game:
             si67 = next((i for i, c in enumerate(self.deck) if c[2] == '杀'), None)
             if si67 is not None:
                 p.hand.append(self.deck.pop(si67))
+        # 墨子【非攻】限定技：结束阶段开始时，若本回合未造成过伤害，可变更为辅并获得场上的一张装备牌
+        if p.id == 'wzry-072' and p.alive and 'feigong' not in p.limited_used and not p.state.get('mo_damage_turn', False):
+            eqs72 = []
+            enemies72 = set(self.enemies_of(p))
+            for o in self.alive_players():
+                for slot in ('weapon', 'armor', 'plus1', 'minus1'):
+                    c = getattr(o, slot)
+                    if c:
+                        eqs72.append((o, slot, c))
+            if eqs72:
+                p.limited_used.add('feigong')
+                p.cur_faction = '辅'
+                def _eq_rank72(item):
+                    ow, sl, _cc = item
+                    if ow in enemies72:
+                        return 0 if sl in ('weapon', 'armor') else 1
+                    return 2 if sl in ('plus1', 'minus1') else 3
+                ow72, sl72, cc72 = min(eqs72, key=_eq_rank72)
+                setattr(ow72, sl72, None)
+                self.on_lose_equip(ow72, sl72)
+                p.hand.append(cc72)
         # 嬴政【王权】：回合结束时可以颁布一项新法令（AI 依局势自动选择）
         if p.id == 'wzry-070' and p.alive:
+            old_decree = p.state.get('decree')
             if p.hp <= 1 and self.enemies_of(p):
-                p.state['decree'] = 'shield'
+                new_decree = 'shield'
             elif self.armory:
-                p.state['decree'] = 'wanjian'
+                new_decree = 'wanjian'
             else:
-                p.state['decree'] = 'attack'
-            self.draw(p, 1)   # 2027-01-01 调整：颁布法令并摸一张牌
+                new_decree = 'attack'
+            p.state['decree'] = new_decree
+            # 2027-01-02 卡面：若此前已有法令且与新法令不同，你摸一张牌
+            if old_decree and new_decree != old_decree:
+                self.draw(p, 1)
         if p.id == 'wzry-060' and p.mission == 'active' and p.used_slash >= 3 and p.marks['athena_hit'] >= 2:
             p.mission = 'success'; p.level = 2; p.hp = p.max_hp
         for o in self.alive_players():
@@ -1571,11 +1822,265 @@ class Game:
                 return i
         return 0
 
+    def mozhongpao(self, p):
+        """墨子【重炮】：AI 决定是否在出牌阶段开始前跳过此阶段。返回 True 表示已发动。"""
+        enemies = [e for e in self.enemies_of(p) if e.alive]
+        if not enemies or not p.hand:
+            return False
+        shown = p.hand[self.pick_discard_idx(p)]   # 仅展示，不消耗
+        # 估算保留出牌阶段的价值
+        has_in_rng = any(self.slash_in_range(p, e) for e in enemies)
+        play_est = 0.0
+        for c in p.hand:
+            n = c[2]
+            if is_slash(n):
+                if has_in_rng:
+                    play_est += 1.3
+            elif n == '无中生有':
+                play_est += 4.0
+            elif n in ('顺手牵羊', '过河拆桥'):
+                play_est += 1.8
+            elif n in ('决斗', '火攻'):
+                play_est += 1.2
+            elif n == '桃' and p.hp < p.max_hp:
+                play_est += 1.8
+            elif card_cat(n) == 'equip':
+                play_est += 1.2
+            elif n in ('乐不思蜀', '兵粮寸断'):
+                play_est += 1.8
+            elif n in ('南蛮入侵', '万箭齐发'):
+                play_est += 1.2
+            elif n == '酒':
+                play_est += 0.4
+        best_ev, best_t = 0.0, None
+        for t in enemies:
+            x = self.dist(p, t)
+            if x <= 0 or x > 6:
+                continue
+            ps = 1.0 - (0.75 ** x)
+            pr = 1.0 - (12.0 / 13.0) ** x
+            dmg_v = 1.9 + (5.5 if t.hp <= 1 else (1.2 if t.hp == 2 else 0.0))
+            rank_v = 2.4 if t.total_cards() >= 2 else 1.2
+            if t.flipped:
+                rank_v *= 0.4
+            ev = ps * dmg_v + pr * rank_v
+            if ev > best_ev:
+                best_ev, best_t = ev, t
+        if best_t is None or best_ev < 1.0 or best_ev <= play_est * 0.95:
+            return False
+        x = self.dist(p, best_t)
+        revealed = [self.draw_one_raw() for _ in range(x)]
+        suit_hit = any(c[0] == shown[0] for c in revealed)
+        rank_hit = any(c[1] == shown[1] for c in revealed)
+        if suit_hit and p.alive and best_t.alive:
+            self.deal_damage(p, best_t, 1, 'skill')
+        if rank_hit and p.alive and best_t.alive:
+            if best_t.total_cards() >= 2:
+                for _ in range(2):
+                    if best_t.total_cards() > 0:
+                        self.lose_any_card(best_t)
+            else:
+                best_t.flipped = not best_t.flipped
+        self.discard.extend(revealed)
+        return True
+
+    def hanxin_beishui(self, p):
+        """韩信【背水】：按需移去“枪”，选择无距离/多杀，或背水双选。"""
+        if p.id != 'wzry-073' or not p.tokens['枪'] or 'beishui' in p.once_play:
+            return
+        enemies = self.enemies_of(p)
+        if not enemies:
+            return
+        hand_slashes = sum(1 for c in p.hand if is_slash(c[2]))
+        gun_slashes = sum(1 for c in p.tokens['枪'] if is_slash(c[2]))
+        total_slashes = hand_slashes + gun_slashes
+        if total_slashes <= 0:
+            return
+        out_range = any(not self.slash_in_range(p, e) for e in enemies)
+        need_nodist = out_range
+        need_extra = total_slashes >= 2
+        n_q = len(p.tokens['枪'])
+        if need_nodist and need_extra and n_q >= 2:
+            p.tokens['枪'] = p.tokens['枪'][2:]
+            p.state['beishui_nodist'] = True
+            p.extra_slash += 1
+            p.once_play.add('beishui')
+        elif need_nodist:
+            p.tokens['枪'] = p.tokens['枪'][1:]
+            p.state['beishui_nodist'] = True
+            p.once_play.add('beishui')
+        elif need_extra:
+            p.tokens['枪'] = p.tokens['枪'][1:]
+            p.extra_slash += 1
+            p.once_play.add('beishui')
+
+    def hanxin_play_qiang_response(self, p, need):
+        """韩信以“枪”响应需要【杀】/【闪】的牌，并结算【夺命】后续。"""
+        qi = next((i for i, c in enumerate(p.tokens['枪']) if c[2] == need), None)
+        if qi is None:
+            return False
+        gc = p.tokens['枪'].pop(qi)
+        self.discard.append(gc)
+        self.record_card_use(p, gc)
+        p.state['duoming_turn'] = self.turn_seq
+        if p.state.get('in_own_turn'):
+            p.shield += 1
+        else:
+            cur = self.cur_turn_player
+            if (cur is not None and cur.alive and cur is not p and cur.team != p.team
+                    and self.slash_in_range(p, cur)):
+                self.resolve_slash(p, cur, ('S', 7, '杀'), counted=False)
+        return True
+
+    def aoe_respond(self, t, need):
+        """响应【南蛮入侵】/【万箭齐发】：手牌响应，或韩信“枪”、明世隐黑“卦”。"""
+        hand_ok = self.pop_card(t, (lambda x: is_slash(x[2])) if need == '杀' else (lambda x: x[2] == '闪'))
+        if hand_ok:
+            self.discard.append(hand_ok)
+            self.record_card_use(t, hand_ok)
+            return True
+        if t.id == 'wzry-073' and self.hanxin_can_duming(t) and any(c[2] == need for c in t.tokens['枪']):
+            if self.hanxin_play_qiang_response(t, need):
+                return True
+        if need == '闪' and t.id == 'wzry-071' and self.ming_use_gua_as_dodge(t):
+            return True
+        return False
+
+    def hanxin_best_qiang_action(self, p):
+        """返回 (ev, action)：韩信本回合以【夺命】使用一张“枪”的最佳动作。"""
+        if not self.hanxin_can_duming(p):
+            return 0.0, None
+        gun = p.tokens['枪']
+        enemies = self.enemies_of(p)
+        allies = self.allies_of(p, include_self=True)
+        base_bonus = 1.2   # 自己回合使用“枪”后获得1点护盾
+        best_ev, best_act = 0.0, None
+        slash_cap = 99 if (p.weapon and p.weapon[2] == '连弩') else (1 + p.extra_slash)
+        nodist = p.state.get('beishui_nodist') or self.has_red_gua(p)
+        for qi, gc in enumerate(gun):
+            n = gc[2]
+            if is_slash(n):
+                if p.used_slash >= slash_cap:
+                    continue
+                targets = [e for e in enemies if (nodist or self.in_range(p, e)) and self.can_target(p, e, n, sole=True)]
+                for e in targets:
+                    if (n == '杀' and is_black(gc) and e.armor and e.armor[2] == '仁王'
+                            and not self.has_black_gua(e)):
+                        continue
+                    ev = target_value(self, p, e, n, est_dmg=1) + base_bonus
+                    if ev > best_ev:
+                        best_ev, best_act = ev, ('slash', qi, e)
+            elif n == '桃':
+                if p.hp < p.max_hp:
+                    ev = (4.5 if p.hp <= 2 else 2.6) + base_bonus
+                    if ev > best_ev:
+                        best_ev, best_act = ev, ('peach', qi)
+            elif n == '酒':
+                if not p.drunk and any(is_slash(c[2]) for c in p.hand):
+                    ev = 1.5 + base_bonus
+                    if ev > best_ev:
+                        best_ev, best_act = ev, ('wine', qi)
+            elif n == '无中生有':
+                ev = 5.2 + base_bonus
+                if ev > best_ev:
+                    best_ev, best_act = ev, ('draw', qi)
+            elif card_cat(n) == 'equip':
+                slot = None
+                if n in ('连弩', '武器'):
+                    slot = 'weapon'
+                elif n in ('八卦', '仁王', '藤甲'):
+                    slot = 'armor'
+                elif n == '+1马':
+                    slot = 'plus1'
+                elif n == '-1马':
+                    slot = 'minus1'
+                if slot and getattr(p, slot) is None and not (slot == 'weapon' and p.weapon_sealed):
+                    ev = 2.0 if n == '藤甲' else 3.0
+                    if n == '连弩':
+                        ev = 4.0 if sum(1 for c in p.hand if is_slash(c[2])) >= 2 else 2.0
+                    ev += base_bonus
+                    if ev > best_ev:
+                        best_ev, best_act = ev, ('equip', qi, slot)
+            elif n == '顺手牵羊':
+                for e in enemies:
+                    if e.total_cards() > 0 and self.dist(p, e) <= 1 and self.can_target(p, e, n, sole=True):
+                        ev = 3.8 + get_threat(e.id) * 0.6 + (1.0 if (e.armor or (e.weapon and e.weapon[2] == '连弩')) else 0.0) + base_bonus
+                        if ev > best_ev:
+                            best_ev, best_act = ev, ('steal', qi, e)
+            elif n == '过河拆桥':
+                for e in enemies:
+                    if e.total_cards() > 0 and self.can_target(p, e, n, sole=True):
+                        ev = 2.6 + get_threat(e.id) * 0.6 + (1.1 if (e.armor or (e.weapon and e.weapon[2] == '连弩')) else 0.0) + base_bonus
+                        if ev > best_ev:
+                            best_ev, best_act = ev, ('dismantle', qi, e)
+            elif n == '决斗':
+                my_sl = sum(1 for c in p.hand if is_slash(c[2])) + sum(1 for c in gun if is_slash(c[2]))
+                for e in enemies:
+                    if self.can_target(p, e, n, sole=True):
+                        est_e_s = len(e.hand) * 0.28
+                        if my_sl + 0.3 >= est_e_s or p.hp >= 3:
+                            ev = (my_sl - est_e_s) * 1.4 + target_value(self, p, e, n) * 0.55 + base_bonus
+                            if ev > best_ev:
+                                best_ev, best_act = ev, ('duel', qi, e)
+            elif n == '火攻':
+                my_suits = {c[0] for c in p.hand} | {c[0] for c in gun if c is not gc}
+                for e in enemies:
+                    if e.hand and self.can_target(p, e, n, sole=True):
+                        bonus = 3.5 if (e.armor and e.armor[2] == '藤甲' and not self.has_black_gua(e)) else 0.0
+                        ev = len(my_suits) * 0.85 + bonus + target_value(self, p, e, n, est_dmg=(2 if bonus else 1)) * 0.45 + base_bonus
+                        if ev > 1.2 and ev > best_ev:
+                            best_ev, best_act = ev, ('fire', qi, e)
+            elif n in ('南蛮入侵', '万箭齐发'):
+                ev = 0.0
+                for e in enemies:
+                    if self.can_target(p, e, n, sole=False):
+                        p_hit = max(0.25, 0.85 - 0.12 * len(e.hand))
+                        ev += p_hit * (2.2 + (2.5 if e.hp == 1 else 0.0)) * get_threat(e.id)
+                for a in allies:
+                    if a is not p:
+                        p_hit = max(0.2, 0.8 - 0.12 * len(a.hand))
+                        ev -= p_hit * (2.8 + (3.5 if a.hp == 1 else 0.0))
+                ev += base_bonus
+                if ev > 0.8 and ev > best_ev:
+                    best_ev, best_act = ev, ('aoe', qi, n)
+            elif n in ('乐不思蜀', '兵粮寸断'):
+                for e in enemies:
+                    if not any(dn == n for _, dn in e.delays) and (n == '乐不思蜀' or self.dist(p, e) <= 1):
+                        ev = 3.0 + get_threat(e.id) * 1.1 + min(len(e.hand), 4) * 0.35 + base_bonus
+                        if ev > best_ev:
+                            best_ev, best_act = ev, ('delay', qi, e, n)
+            elif n == '铁索连环':
+                ev = 1.3 + base_bonus
+                if ev > best_ev:
+                    best_ev, best_act = ev, ('recast', qi)
+            elif n == '桃园结义':
+                hurt_a = sum(1 for a in allies if a.hp < a.max_hp)
+                hurt_e = sum(1 for e in enemies if e.hp < e.max_hp)
+                ev = (hurt_a - hurt_e) * 1.3 + base_bonus
+                if ev > 1.2 and ev > best_ev:
+                    best_ev, best_act = ev, ('taoyuan', qi)
+            elif n == '刮骨疗毒':
+                for a in allies:
+                    if a is not p and a.hp < a.max_hp and self.can_target(p, a, n, sole=True):
+                        has_poison = any(x[2] == '毒' for x in a.hand)
+                        ev = (5.5 if has_poison else 3.2) + (2.5 if a.hp == 1 else (1.2 if a.hp == 2 else 0.0)) + base_bonus
+                        if ev > best_ev:
+                            best_ev, best_act = ev, ('guagu', qi, a)
+        return best_ev, best_act
+
     def run_play_phase(self, p):
         if not p.alive or self.check_win():
             return
         p.state['in_play_phase'] = True
         p.state['play_card_count'] = 0
+        # 墨子【重炮】：法势力技，出牌阶段开始前，可以跳过此阶段并亮出牌堆顶 X 张牌
+        if p.id == 'wzry-072' and p.cur_faction == '法' and p.hand:
+            if self.mozhongpao(p):
+                p.state['in_play_phase'] = False
+                return
+        # 韩信【背水】：出牌阶段开始时按需移去“枪”
+        if p.id == 'wzry-073' and p.tokens['枪']:
+            self.hanxin_beishui(p)
         if p.id == 'wzry-066':
             p.state['badao_used'] = 0
         # 刘备【聚义】：主公技，其他刺势力角色的出牌阶段限一次，可交给刘备一张【杀】然后摸一张牌
@@ -1652,7 +2157,7 @@ class Game:
         if p.id == 'wzry-048' and p.charge >= 4:
             p.charge -= 4; p.shield = max(p.shield, 3); p.extra_slash += 1; p.flipped = True
         if p.id == 'wzry-014' and p.shield >= 1 and self.enemies_of(p):
-            es = [e for e in self.enemies_of(p) if self.in_range(p, e)]
+            es = [e for e in self.enemies_of(p) if self.slash_in_range(p, e)]
             cnt = min(p.shield, len(es))
             if cnt > 0:
                 p.shield -= cnt
@@ -1688,7 +2193,7 @@ class Game:
                     else:
                         self.discard.append(c)
             elif p.hp <= 3 and not any(is_slash(c[2]) for c in p.hand) and (p.used_slash == 0 or p.extra_slash > 0):
-                tgts = [e for e in self.enemies_of(p) if self.in_range(p, e) and self.can_target(p, e, '杀', sole=True)]
+                tgts = [e for e in self.enemies_of(p) if self.slash_in_range(p, e) and self.can_target(p, e, '杀', sole=True)]
                 if tgts:
                     p.once_play.add('tianxiang_play')
                     for hc in reversed(p.hand): self.deck.append(hc)
@@ -1728,7 +2233,7 @@ class Game:
                 else:
                     for t in list(self.enemies_of(p)[:x]):
                         if self.can_target(p, t, '南蛮入侵', sole=False) and not self.try_nullify(p, t):
-                            if not self.pop_card(t, lambda z: is_slash(z[2])):
+                            if not self.aoe_respond(t, '杀'):
                                 self.deal_damage(p, t, 1, 'trick', card_name='南蛮入侵')
                 if x == 3:
                     self.draw(p, 1)
@@ -1852,7 +2357,7 @@ class Game:
                 my_suits = {c[0] for i, c in enumerate(p.hand) if i != hg_i}
                 for e in enemies:
                     if e.hand and self.can_target(p, e, '火攻', sole=True):
-                        bonus = 3.5 if (e.armor and e.armor[2] == '藤甲') else 0.0
+                        bonus = 3.5 if (e.armor and e.armor[2] == '藤甲' and not self.has_black_gua(e)) else 0.0
                         suit_ev = len(my_suits) * 0.85
                         ev = suit_ev + bonus + target_value(self, p, e, '火攻', est_dmg=(2 if bonus else 1)) * 0.45
                         if ev > 1.2:
@@ -1867,7 +2372,8 @@ class Game:
             slash_cap = 99 if (p.weapon and p.weapon[2] == '连弩') else (1 + p.extra_slash)
             if p.used_slash < slash_cap:
                 yy_no_dist = (p.id == 'wzry-064' and 'duanyue' not in p.once_play and p.state.get('play_card_count', 0) >= 2)
-                in_rng = list(enemies) if yy_no_dist else [e for e in enemies if self.in_range(p, e)]
+                hs_nodist = (p.id == 'wzry-073' and p.state.get('beishui_nodist'))
+                in_rng = list(enemies) if (yy_no_dist or hs_nodist) else [e for e in enemies if self.slash_in_range(p, e)]
                 if in_rng:
                     cand_slashes = [(i, c, False) for i, c in enumerate(p.hand) if is_slash(c[2])]
                     if p.id == 'wzry-064':
@@ -1902,9 +2408,9 @@ class Game:
                         for e in in_rng:
                             if not self.can_target(p, e, sc[2], sole=True):
                                 continue
-                            if sc[2] == '杀' and is_black(sc) and e.armor and e.armor[2] == '仁王':
+                            if sc[2] == '杀' and is_black(sc) and e.armor and e.armor[2] == '仁王' and not self.has_black_gua(e):
                                 continue
-                            est_d = (2 if has_wine else 1) + (1 if (sc[2] == '火杀' and e.armor and e.armor[2] == '藤甲') else 0)
+                            est_d = (2 if has_wine else 1) + (1 if (sc[2] == '火杀' and e.armor and e.armor[2] == '藤甲' and not self.has_black_gua(e)) else 0)
                             ev = target_value(self, p, e, sc[2], est_dmg=est_d)
                             if sc[2] == '火杀' and p.id == 'wzry-056':
                                 ev += 1.2
@@ -1972,10 +2478,91 @@ class Game:
                         if ev > 1.2:
                             consider(ev, ('zunzhi', e, direction_z))
 
+            # 15) 明世隐【临卦】：将至多两张颜色不同的手牌分别置于不同其他角色的武将牌上
+            if p.id == 'wzry-071' and 'linhua' not in p.once_play and p.hand:
+                allies_a = [a for a in self.allies_of(p) if a.alive]
+                enemies_a = [e for e in enemies if e.alive]
+                def _gua_val(c):
+                    n = c[2]
+                    if n in ('桃', '酒', '无懈可击', '刮骨疗毒'):
+                        return 4
+                    if n == '毒':
+                        return 9
+                    if n == '无中生有':
+                        return 5
+                    if is_slash(n):
+                        return 2
+                    return 1
+                red_c = [i for i, c in enumerate(p.hand) if is_red(c) and c[2] != '毒']
+                black_c = [i for i, c in enumerate(p.hand) if is_black(c) and c[2] != '毒']
+                red_idx = min(red_c, key=lambda i: _gua_val(p.hand[i])) if red_c else None
+                black_idx = min(black_c, key=lambda i: _gua_val(p.hand[i])) if black_c else None
+                red_t = None
+                black_t = None
+                if red_idx is not None and allies_a:
+                    red_t = max(allies_a, key=lambda a: (get_threat(a.id), sum(1 for c in a.hand if is_slash(c[2])), a.hp))
+                if black_idx is not None and enemies_a:
+                    black_t = max(enemies_a, key=lambda e: ((1 if (e.armor and not self.has_black_gua(e)) else 0), get_threat(e.id), len(e.hand)))
+                if red_t is not None and black_t is not None and red_t is black_t:
+                    black_t = next((e for e in enemies_a if e is not red_t), None)
+                picks_h = []
+                if red_t is not None:
+                    picks_h.append((red_idx, red_t))
+                if black_t is not None:
+                    picks_h.append((black_idx, black_t))
+                if picks_h:
+                    ev_h = 0.0
+                    if red_t is not None:
+                        ev_h += 1.0
+                    if black_t is not None:
+                        ev_h += 1.4 + (0.8 if (black_t.armor and not self.has_black_gua(black_t)) else 0.0) + (0.4 if len(black_t.hand) >= 2 else 0.0)
+                    consider(ev_h, ('linhua', picks_h))
+
+            # 16) 韩信【夺命】：使用一张“枪”
+            if p.id == 'wzry-073' and self.hanxin_can_duming(p):
+                ev_q, act_q = self.hanxin_best_qiang_action(p)
+                if act_q is not None and ev_q > 0:
+                    consider(ev_q, ('qiang', act_q))
+
+            # 17) 张良【言灵】：展示所有手牌（花色各不相同），令一名角色摸 4-X 张并翻面
+            if p.id == 'wzry-074' and p.state.get('yanling') and 'yanling' not in p.once_play and 1 <= len(p.hand) <= 4:
+                suits_y = [c[0] for c in p.hand]
+                if len(set(suits_y)) == len(suits_y):
+                    n_show = len(p.hand)
+                    for t in enemies:
+                        if t.alive and not t.flipped:
+                            ev_y = 2.0 + 0.35 * len(t.hand) - 0.45 * (4 - n_show) + get_threat(t.id) * 0.8
+                            if ev_y > 1.6:
+                                consider(ev_y, ('yanling', t))
+                    for a in self.allies_of(p, include_self=True):
+                        if a.alive and a.flipped:
+                            ev_y = 2.8 + 0.3 * (4 - n_show)
+                            consider(ev_y, ('yanling', a))
+
             if best_act is None:
                 break
 
             kind = best_act[0]
+            zl_tgts = []
+            zl_hit = None
+            prev_zl = None
+            # 张良【咒令】：先记录本张牌的目标与可触发对象，待牌结算后再造成伤害（避免结算中手牌变化导致索引失效）
+            if p.id == 'wzry-074':
+                if kind == 'slash':
+                    zl_tgts = [best_act[3]]
+                elif kind in ('steal_dismantle', 'duel', 'fire_atk', 'delay', 'guagu'):
+                    zl_tgts = [best_act[2]]
+                elif kind == 'aoe':
+                    zl_tgts = [o for o in self.alive_players() if o is not p]
+                elif kind == 'armory_slash':
+                    zl_tgts = [best_act[2]]
+                if zl_tgts:
+                    prev_zl = p.state.setdefault('zl_targets', set())
+                    if 'zhouling' not in p.once_play:
+                        for tz in zl_tgts:
+                            if tz in prev_zl and tz.alive and tz is not p and tz.team != p.team:
+                                zl_hit = tz
+                                break
             if kind == 'guagu':
                 _, idx, tgt = best_act
                 c = p.hand.pop(idx)
@@ -2030,7 +2617,7 @@ class Game:
                 for t in list(self.alive_players()):
                     if t is p or not t.alive: continue
                     if self.can_target(p, t, aname, sole=False) and not self.try_nullify(p, t):
-                        if not self.pop_card(t, lambda x: is_slash(x[2]) if need == '杀' else x[2] == '闪'):
+                        if not self.aoe_respond(t, need):
                             self.deal_damage(p, t, 1, 'trick', card_name=aname)
             elif kind == 'duel':
                 _, idx, tgt = best_act
@@ -2063,6 +2650,13 @@ class Game:
             elif kind == 'recast':
                 _, idx = best_act
                 self.discard.append(p.hand.pop(idx)); self.draw(p, 1)
+            elif kind == 'linhua':
+                _, picks_h = best_act
+                p.once_play.add('linhua')
+                chosen_h = [(ih, th) for ih, th in picks_h if 0 <= ih < len(p.hand) and th.alive]
+                for ih, th in sorted(chosen_h, key=lambda x: -x[0]):
+                    if 0 <= ih < len(p.hand) and th.alive:
+                        th.tokens['卦'].append(p.hand.pop(ih))
             elif kind == 'zhengba':
                 _, tgt = best_act
                 if not p.alive or not tgt.alive:
@@ -2086,7 +2680,7 @@ class Game:
                             continue
                         took_q = False
                         if self.can_target(p, t, '万箭齐发', sole=False) and not self.try_nullify(p, t):
-                            if not self.pop_card(t, lambda x: x[2] == '闪'):
+                            if not self.aoe_respond(t, '闪'):
                                 took_q = self.deal_damage(p, t, 1, 'trick', card_name='万箭齐发') > 0
                         if not took_q:
                             missed_q += 1
@@ -2103,7 +2697,7 @@ class Game:
                         if not t.alive:
                             continue
                         if self.can_target(p, t, '南蛮入侵', sole=False) and not self.try_nullify(p, t):
-                            if not self.pop_card(t, lambda x: is_slash(x[2])):
+                            if not self.aoe_respond(t, '杀'):
                                 if self.deal_damage(p, t, 1, 'trick', card_name='南蛮入侵') > 0 and p.alive:
                                     self.draw(p, 1)
                     for t, ar in saved_armor:
@@ -2146,6 +2740,107 @@ class Game:
                 yz_draw = next((o for o in self.alive_players() if o.id == 'wzry-070'), None)
                 if yz_draw is not None and yz_draw is not p and yz_draw.alive:
                     self.draw(yz_draw, 1)
+            elif kind == 'qiang':
+                _, act_q = best_act
+                ak = act_q[0]
+                qi = act_q[1]
+                if qi >= len(p.tokens['枪']):
+                    continue
+                gc = p.tokens['枪'].pop(qi)
+                p.state['duoming_turn'] = self.turn_seq
+                if ak == 'slash':
+                    tgt_q = act_q[2]
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    self.resolve_slash(p, tgt_q, gc, counted=True)
+                elif ak == 'peach':
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    p.hp = min(p.max_hp, p.hp + 1)
+                elif ak == 'wine':
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    p.drunk = True
+                elif ak == 'draw':
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    if not self.try_nullify(p, p):
+                        self.draw(p, 2)
+                elif ak == 'equip':
+                    slot_q = act_q[2]
+                    setattr(p, slot_q, gc); self.record_card_use(p, gc)
+                elif ak == 'steal':
+                    tgt_q = act_q[2]
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    if not self.try_nullify(p, tgt_q):
+                        got_q = self.lose_any_card(tgt_q, prefer_equip=bool(tgt_q.armor or (tgt_q.weapon and tgt_q.weapon[2] == '连弩')))
+                        if got_q:
+                            p.hand.append(got_q)
+                elif ak == 'dismantle':
+                    tgt_q = act_q[2]
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    if not self.try_nullify(p, tgt_q):
+                        self.lose_any_card(tgt_q, prefer_equip=bool(tgt_q.armor or (tgt_q.weapon and tgt_q.weapon[2] == '连弩')))
+                elif ak == 'duel':
+                    tgt_q = act_q[2]
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    if not self.try_nullify(p, tgt_q):
+                        turn_d = tgt_q
+                        while True:
+                            sc_d = self.pop_card(turn_d, lambda x: is_slash(x[2]))
+                            if not sc_d:
+                                self.deal_damage(p if turn_d is tgt_q else tgt_q, turn_d, 1, 'trick', card_name='决斗'); break
+                            self.discard.append(sc_d)
+                            turn_d = p if turn_d is tgt_q else tgt_q
+                elif ak == 'fire':
+                    tgt_q = act_q[2]
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    if tgt_q.hand and not self.try_nullify(p, tgt_q):
+                        shown = random.choice(tgt_q.hand)
+                        match = self.pop_card(p, lambda x: x[0] == shown[0])
+                        if match:
+                            self.discard_from_hand(p, match, out_of_discard=True)
+                            self.deal_damage(p, tgt_q, 1, 'trick', elem='fire', card_name='火攻')
+                elif ak == 'aoe':
+                    aname = act_q[2]
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    need = '杀' if aname == '南蛮入侵' else '闪'
+                    for t in list(self.alive_players()):
+                        if t is p or not t.alive: continue
+                        if self.can_target(p, t, aname, sole=False) and not self.try_nullify(p, t):
+                            if not self.aoe_respond(t, need):
+                                self.deal_damage(p, t, 1, 'trick', card_name=aname)
+                elif ak == 'delay':
+                    tgt_q, dname = act_q[2], act_q[3]
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    tgt_q.delays.append((gc, dname))
+                    if self.mode != 'team' and tgt_q.role == '主公' and p is not tgt_q:
+                        p.known_rebel = True
+                elif ak == 'recast':
+                    self.discard.append(gc); self.draw(p, 1)
+                elif ak == 'taoyuan':
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    for t in list(self.alive_players()):
+                        if t.alive:
+                            t.hp = min(t.max_hp, t.hp + 1)
+                elif ak == 'guagu':
+                    tgt_q = act_q[2]
+                    self.discard.append(gc); self.record_card_use(p, gc)
+                    if not self.try_nullify(p, tgt_q):
+                        tgt_q.hp = min(tgt_q.max_hp, tgt_q.hp + 1)
+                        for ti, tc in enumerate(tgt_q.hand):
+                            if tc[2] == '毒':
+                                self.discard.append(tgt_q.hand.pop(ti)); break
+                        if self.mode != 'team' and tgt_q.role == '主公' and p is not tgt_q:
+                            p.known_loyal = True
+                # 夺命后续：自己的回合使用“枪”后获得1点护盾
+                if p.alive and p.state.get('in_own_turn'):
+                    p.shield += 1
+            elif kind == 'yanling':
+                _, tgt_y = best_act
+                p.once_play.add('yanling')
+                n_show = len(p.hand)
+                draw_n = 4 - n_show
+                if draw_n > 0 and tgt_y.alive:
+                    self.draw(tgt_y, draw_n)
+                if tgt_y.alive:
+                    tgt_y.flipped = not tgt_y.flipped
             elif kind == 'slash':
                 _, idx, sc, tgt, conv, use_wine = best_act
                 if idx >= len(p.hand):
@@ -2228,6 +2923,13 @@ class Game:
                                 self.discard_from_hand(p, match, out_of_discard=True)
                                 self.deal_damage(p, tgt, 1, 'trick', elem='fire', card_name='火攻')
                 p.state['huopao_slash'] = False
+
+            # 张良【咒令】结算：本阶段首次有目标重复成为目标时，对其造成1点伤害
+            if p.id == 'wzry-074' and zl_tgts:
+                if zl_hit is not None and p.alive and 'zhouling' not in p.once_play and zl_hit.alive:
+                    p.once_play.add('zhouling')
+                    self.deal_damage(p, zl_hit, 1, 'skill')
+                prev_zl.update(t for t in zl_tgts if t.alive)
 
         if p.id == 'wzry-046' and p.hand:
             cnt = min(len(p.hand) - 1 if len(p.hand) > 1 else 0, 3)
@@ -2407,7 +3109,7 @@ def get_git_dirty():
 
 def main():
     parser = argparse.ArgumentParser(description='SgsEval Pro - 8p Identity Monte Carlo Simulator (Issue #1 unified metric)')
-    parser.add_argument('--generals', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'generals_56.json'))
+    parser.add_argument('--generals', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'generals_60.json'))
     parser.add_argument('--games', type=int, default=24000, help='Total 8p games (>= 24000)')
     parser.add_argument('--seed', type=int, default=20261231, help='Master random seed')
     parser.add_argument('--workers', type=int, default=max(1, min(8, os.cpu_count() or 1)))
