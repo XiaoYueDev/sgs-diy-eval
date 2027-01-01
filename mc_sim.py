@@ -3110,7 +3110,7 @@ def get_git_dirty():
 def main():
     parser = argparse.ArgumentParser(description='SgsEval Pro - 8p Identity Monte Carlo Simulator (Issue #1 unified metric)')
     parser.add_argument('--generals', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'generals_60.json'))
-    parser.add_argument('--games', type=int, default=24000, help='Total 8p games (>= 24000)')
+    parser.add_argument('--games', type=int, default=30000, help='Total 8p games (>= 24000; 60 将默认 30000 以保证每将出场≥3000)')
     parser.add_argument('--seed', type=int, default=20261231, help='Master random seed')
     parser.add_argument('--workers', type=int, default=max(1, min(8, os.cpu_count() or 1)))
     parser.add_argument('--warmup-iters', type=int, default=2)
