@@ -204,6 +204,8 @@ class Game:
         self.mode = mode  # 'team' | 'id5' | 'id8'
         self.lord = None
         self.cur_turn_player = None
+        self.armory = []       # 嬴政【王权】的“王者军械库”
+        self.turn_seq = 0      # 每名角色回合的全局序号（每回合限一次类技能用）
 
         if mode == 'team':
             order = []
@@ -255,6 +257,22 @@ class Game:
             elif p.id == 'wzry-057':
                 p.cur_faction = '战'
             self.draw(p, 4, count_stat=False)
+
+        for p in self.players:
+            if p.id == 'wzry-070':
+                p.state['decree'] = 'attack'   # 王权初始法令：剑为攻
+            elif p.id == 'wzry-068':
+                p.state['sunquan_melee'] = False
+
+    def armory_cap(self):
+        return max(4, len(self.alive_players()))
+
+    def yingzheng_decree(self):
+        """当前生效的王权法令；嬴政阵亡或未上场时返回 None。"""
+        for o in self.alive_players():
+            if o.id == 'wzry-070':
+                return o.state.get('decree')
+        return None
 
     def alive_players(self):
         return [p for p in self.players if p.alive]
@@ -399,6 +417,11 @@ class Game:
             return True
         if self.dist(a, b) <= a.attack_range():
             return True
+        # 孙权【统御】：主公技，锁定技，在孙权攻击范围内的角色视为在其他射势力角色的攻击范围内
+        if a.id != 'wzry-068' and a.cur_faction == '射':
+            sq = next((o for o in self.alive_players() if o.id == 'wzry-068' and o.role == '主公'), None)
+            if sq is not None and sq is not a and self.dist(sq, b) <= sq.attack_range():
+                return True
         dq = a.state.get('daqiao_range_from')
         if dq and dq.alive and self.dist(dq, b) <= dq.attack_range():
             return True
@@ -554,6 +577,17 @@ class Game:
                     d.once_round.add(p.id)
                     self.draw(p, 1)
 
+        # 嬴政【帝令】：主公技，其他法势力角色使用的普通锦囊牌进入弃牌堆前，可以置于“王者军械库”
+        if p.id != 'wzry-070' and p.cur_faction == '法' and is_normal_trick(c[2]):
+            yz = next((o for o in self.alive_players() if o.id == 'wzry-070' and o.role == '主公'), None)
+            if yz is not None and len(self.armory) < self.armory_cap():
+                try:
+                    idx = len(self.discard) - 1 - self.discard[::-1].index(c)
+                    self.discard.pop(idx)
+                    self.armory.append(c)
+                except ValueError:
+                    pass
+
     def try_nullify(self, user, target):
         cands = self.allies_of(target, include_self=True)
         if self.mode != 'team' and target.role == '主公':
@@ -645,6 +679,23 @@ class Game:
     def deal_damage(self, src, target, amt, kind='slash', elem='normal', card_name='杀'):
         if not target.alive or amt <= 0 or target.state.get('jingwei'):
             return 0
+        # 孙权【坐断】：当有“旌”的角色对孙权造成伤害时，判定；若其有与判定牌花色相同的“旌”，防止此伤害
+        if target.id == 'wzry-068' and src and src is not target and src.alive and src.tokens['旌']:
+            j = self.judge(target)
+            matching = [c for c in src.tokens['旌'] if c[0] == j[0]]
+            if matching:
+                target.mitigated += amt
+                if target.state.get('sunquan_melee', False):
+                    for c in matching:
+                        if c in src.tokens['旌']:
+                            src.tokens['旌'].remove(c)
+                        target.hand.append(c)
+                        target.cards_drawn += 1
+                else:
+                    c = matching[0]
+                    src.tokens['旌'].remove(c)
+                    self.discard.append(c)
+                return 0
         if target.armor and target.armor[2] == '藤甲' and elem == 'fire':
             amt += 1
         if target.id == 'wzry-019':
@@ -777,6 +828,9 @@ class Game:
             if src.hp < src.max_hp:
                 src.hand.append(src.tokens['噬'].pop()); src.cards_drawn += 1
                 src.hp = min(src.max_hp, src.hp + 1)
+        # 孙权【坐断】：对一名其他角色造成伤害后，将牌堆顶一张牌正面向上置于其武将牌上，称为“旌”
+        if src and src.alive and src.id == 'wzry-068' and target is not src and amt > 0 and target.hp > 0:
+            target.tokens['旌'].append(self.draw_one_raw())
         if target.tokens['噬']:
             shi_cnt = len(target.tokens['噬'])
             self.discard.extend(target.tokens['噬']); target.tokens['噬'].clear()
@@ -788,6 +842,13 @@ class Game:
                     break
         if target.hp <= 0:
             self.handle_dying(target, src)
+
+        # 刘邦【汉兴】：主公技，当你受到伤害后，其他辅势力角色可以各交给你一张牌
+        if target.id == 'wzry-069' and target.alive and target.role == '主公' and amt > 0:
+            for hy in self.allies_of(target, include_self=True):
+                if hy is not target and hy.cur_faction == '辅' and hy.hand:
+                    c = hy.hand.pop(self.pick_discard_idx(hy))
+                    target.hand.append(c)
 
         if elem in ('fire', 'thunder') and target.chained:
             target.chained = False
@@ -924,6 +985,26 @@ class Game:
             return False
         if counted:
             src.used_slash += 1
+        # 刘备【强化】：使用【杀】指定目标后，可弃置至多三张【杀】，换取不能响应/加伤
+        if src.id == 'wzry-067':
+            d67 = self.dist(src, target)
+            extra = sum(1 for c in src.hand if is_slash(c[2]))
+            n67 = 0
+            if d67 == 3:
+                n67 = 3 if extra >= 3 else 0
+            elif d67 == 2:
+                n67 = 3 if extra >= 3 else (2 if extra >= 2 else 0)
+            elif d67 == 1:
+                n67 = 3 if extra >= 3 else (2 if extra >= 2 else (1 if extra >= 1 else 0))
+            if n67 > 0:
+                for _ in range(n67):
+                    sc67 = self.pop_card(src, lambda x: is_slash(x[2]))
+                    if sc67:
+                        self.discard_from_hand(src, sc67, out_of_discard=True)
+                if n67 == d67 or n67 == 3:
+                    unblockable = True
+                if n67 > d67:
+                    dmg_bonus += 1
         if src.id == 'wzry-052':
             if src.state.get('in_own_turn') and 'siwen_draw' not in src.once_turn:
                 src.once_turn.add('siwen_draw')
@@ -998,13 +1079,47 @@ class Game:
         if not zh_ignore_armor and target.armor and len(target.tokens['噬']) < 2 and target.armor[2] == '藤甲' and card[2] == '杀':
             target.mitigated += 1; return False
 
+        # 刘邦【御战】：每轮限一次，当一名其他角色成为【杀】的目标后，移去自己任意点护盾给其护盾并摸等量牌
+        if target.id != 'wzry-069':
+            lq69 = next((o for o in self.allies_of(target, include_self=True)
+                         if o.id == 'wzry-069' and o is not target and o.shield > 0
+                         and 'yuzhan' not in o.once_round), None)
+            if lq69 is not None:
+                x69 = lq69.shield
+                lq69.shield = 0
+                target.shield += x69
+                self.draw(lq69, x69)
+                lq69.once_round.add('yuzhan')
+                target.state['yuzhan_lq'] = lq69
+        # 嬴政【王权·剑为盾】：成为【杀】目标后，可将一张【杀】置于军械库并获得1点护盾（己方角色才发动）
+        yz_fu = next((o for o in self.alive_players() if o.id == 'wzry-070'), None)
+        if (self.yingzheng_decree() == 'shield' and yz_fu is not None
+                and (target is yz_fu or target in self.allies_of(yz_fu, include_self=True))
+                and len(self.armory) < self.armory_cap()):
+            sc_fu = self.pop_card(target, lambda x: is_slash(x[2]))
+            if sc_fu:
+                self.armory.append(sc_fu)
+                target.shield += 1
+
         dodged = False if unblockable else self.ask_dodge(target)
+        src.state['last_slash_dodged'] = dodged
         if dodged and src.id == 'wzry-033' and card[2] == '杀' and src.state.get('xinyue_active'):
             src.state['xinyue_lost'] = True
 
         dealt = 0
         if not dodged:
             dmg = 1 + dmg_bonus + (1 if src.drunk else 0)
+            # 曹操【霸道·背水】：防止此伤害，获得等同于此伤害值的“浴”标记
+            if src.id == 'wzry-066' and src.state.get('in_play_phase') and src.state.get('badao_used', 0) < 3 and target.hp > dmg and target.alive:
+                # 仅当这次背水能直接凑满觉醒，或已攒到 3 枚以上（下一击即醒）时才值得放弃伤害
+                want_beishui = (not src.awakened and src.marks['浴'] < 5
+                                and (src.marks['浴'] + dmg >= 5 or src.marks['浴'] >= 3))
+                if want_beishui:
+                    src.marks['浴'] += dmg
+                    src.state['badao_used'] = src.state.get('badao_used', 0) + 1
+                    src.drunk = False
+                    target.mitigated += dmg
+                    return False
             src.drunk = False
             el = elem or ('fire' if card[2] == '火杀' else 'thunder' if card[2] == '雷杀' else 'normal')
             dealt = self.deal_damage(src, target, dmg, 'slash', elem=el, card_name=card[2])
@@ -1041,12 +1156,47 @@ class Game:
                             if src.hp < src.max_hp: src.hp += 1
                         else:
                             src.hand.append(c); src.cards_drawn += 1
+            # 曹操【霸道】选项①/②
+            if dealt > 0 and src.id == 'wzry-066' and src.state.get('in_play_phase') and src.state.get('badao_used', 0) < 3:
+                src.state['badao_used'] = src.state.get('badao_used', 0) + 1
+                if counted and (any(is_slash(c[2]) for c in src.hand) or (src.weapon and src.weapon[2] == '连弩')):
+                    src.used_slash = max(0, src.used_slash - 1)   # 此【杀】不计入使用次数
+                else:
+                    self.draw(src, 1)
+                    if target.total_cards() > 0:
+                        if target.hand:
+                            tc = target.hand.pop(self.pick_discard_idx(target))
+                            self.discard_from_hand(target, tc, out_of_discard=True)
+                        else:
+                            self.lose_any_card(target, prefer_equip=True)
+            # 曹操【魏武】：主公技，其他战势力角色使用的牌造成伤害后，可令曹操获得之（按【杀】实现）
+            if dealt > 0 and src.id != 'wzry-066' and src.cur_faction == '战' and target is not src:
+                cc = next((o for o in self.alive_players() if o.id == 'wzry-066' and o.role == '主公'), None)
+                if (cc is not None and cc.alive and cc.state.get('weiwu_turn', -1) != self.turn_seq
+                        and cc in self.allies_of(src, include_self=True)):
+                    try:
+                        idxw = len(self.discard) - 1 - self.discard[::-1].index(card)
+                        self.discard.pop(idxw)
+                        cc.hand.append(card)
+                        cc.state['weiwu_turn'] = self.turn_seq
+                    except ValueError:
+                        pass
         else:
             src.drunk = False
             if src.id == 'wzry-003' and src.state.get('zhanfang_card'):
                 src.hand.append(src.state.pop('zhanfang_card'))
             if src.id == 'wzry-053' and src.awakened:
                 src.state['next_unblockable'] = True
+
+        # 刘邦【御战】后续：此牌结算结束后，若目标仍有护盾，可移去其所有护盾，对与其距离1以内的另一名角色造成1点伤害
+        lq_pending = target.state.pop('yuzhan_lq', None)
+        if lq_pending is not None and lq_pending.alive and target.alive and target.shield > 0:
+            target.shield = 0
+            cands_yz = [e for e in self.enemies_of(lq_pending)
+                        if e.alive and e is not target and self.dist(target, e) <= 1]
+            if cands_yz:
+                tgt_yz = min(cands_yz, key=lambda o: (o.hp, -get_threat(o.id)))
+                self.deal_damage(lq_pending, tgt_yz, 1, 'skill')
 
         for gb in self.alive_players():
             if gb.id == 'wzry-053' and gb is not src and gb is not target and 'kongming' not in gb.once_turn and self.in_range(gb, src) and src.team != gb.team:
@@ -1061,6 +1211,7 @@ class Game:
         if not p.alive or self.check_win():
             return
         self.cur_turn_player = p
+        self.turn_seq += 1
         p.turns += 1
         p.used_slash = 0
         p.extra_slash = 0
@@ -1146,6 +1297,49 @@ class Game:
                 o.once_round.add('mengdie')
                 self.discard_from_hand(o, o.hand.pop(0), out_of_discard=True)
                 p.shield += 1
+
+        # ===== 2027-01-01 新武将：回合开始/准备阶段 =====
+        if p.id == 'wzry-066' and not p.awakened and p.marks['浴'] >= 5:
+            # 曹操【浴血】觉醒：移去所有“浴”，对一名其他角色进行 X 次判定，判出【杀】则造成1点伤害并回复1点体力
+            x_yx = p.marks['浴']; p.marks['浴'] = 0
+            others_yx = [o for o in self.alive_players() if o is not p]
+            if others_yx:
+                tgt_yx = min(others_yx, key=lambda o: (0 if o.team != p.team else 1, o.hp))
+                for _ in range(x_yx):
+                    j_yx = self.judge(p)
+                    if is_slash(j_yx[2]):
+                        if tgt_yx.alive:
+                            self.deal_damage(p, tgt_yx, 1, 'skill')
+                        if p.alive and p.hp < p.max_hp:
+                            p.hp = min(p.max_hp, p.hp + 1)
+            p.awakened = True
+        if p.id == 'wzry-068' and not p.awakened and sum(len(o.tokens['旌']) for o in self.alive_players()) >= 5:
+            # 孙权【麾旌】觉醒：+1体力上限并回复1点体力，切换至近战形态
+            p.awakened = True
+            p.max_hp += 1
+            p.hp = min(p.max_hp, p.hp + 1)
+            p.state['sunquan_melee'] = True
+        if p.id == 'wzry-067' and 'yide' not in p.limited_used:
+            # 刘备【以德】限定技：准备阶段弃置所有【杀】与判定区牌，摸等量牌并获得等量护盾
+            xs67 = sum(1 for c in p.hand if c[2] == '杀')
+            if xs67 > 0:
+                p.limited_used.add('yide')
+                for _ in range(xs67):
+                    sc67 = self.pop_card(p, lambda x: x[2] == '杀')
+                    if sc67:
+                        self.discard_from_hand(p, sc67, out_of_discard=True)
+                if p.delays:
+                    self.discard.extend(dc for dc, _ in p.delays)
+                    p.delays.clear()
+                self.draw(p, xs67)
+                p.shield += xs67
+        if p.id == 'wzry-069' and p.shield >= 1:
+            # 刘邦【霸业】准备阶段：移去所有护盾，对距离1以内一名其他角色造成1点伤害并摸等量牌
+            es69 = [e for e in self.enemies_of(p) if self.dist(p, e) <= 1]
+            if es69:
+                x69 = p.shield; p.shield = 0
+                self.deal_damage(p, min(es69, key=lambda o: o.hp), 1, 'skill')
+                self.draw(p, x69)
 
         if p.flipped:
             p.flipped = False
@@ -1286,6 +1480,17 @@ class Game:
                 j = self.judge(p)
                 if is_red(j): p.hp = min(p.max_hp, p.hp + 1)
                 else: self.draw(p, 1)
+        # 刘邦【霸业】结束阶段：护盾数小于2时调整至2
+        if p.id == 'wzry-069' and p.alive and p.shield < 2:
+            p.shield = 2
+        # 嬴政【王权】：回合结束时可以颁布一项新法令（AI 依局势自动选择）
+        if p.id == 'wzry-070' and p.alive:
+            if p.hp <= 1 and self.enemies_of(p):
+                p.state['decree'] = 'shield'
+            elif self.armory:
+                p.state['decree'] = 'wanjian'
+            else:
+                p.state['decree'] = 'attack'
         if p.id == 'wzry-060' and p.mission == 'active' and p.used_slash >= 3 and p.marks['athena_hit'] >= 2:
             p.mission = 'success'; p.level = 2; p.hp = p.max_hp
         for o in self.alive_players():
@@ -1334,6 +1539,17 @@ class Game:
             return
         p.state['in_play_phase'] = True
         p.state['play_card_count'] = 0
+        if p.id == 'wzry-066':
+            p.state['badao_used'] = 0
+        # 刘备【聚义】：主公技，其他刺势力角色的出牌阶段限一次，可交给刘备一张【杀】然后摸一张牌
+        if p.id != 'wzry-067' and p.cur_faction == '刺' and 'juyi' not in p.once_play:
+            lb67 = next((o for o in self.alive_players() if o.id == 'wzry-067' and o.role == '主公'), None)
+            if lb67 is not None and lb67 is not p and lb67 in self.allies_of(p, include_self=True):
+                si67 = next((i for i, c in enumerate(p.hand) if c[2] == '杀'), None)
+                if si67 is not None:
+                    p.once_play.add('juyi')
+                    lb67.hand.append(p.hand.pop(si67))
+                    self.draw(p, 1)
         if p.id == 'wzry-005':
             if p.marks['光'] > p.marks['暗']:
                 p.state['li_xin'] = '辉耀'; p.extra_slash += max(0, p.marks['光'] - 1)
@@ -1634,6 +1850,16 @@ class Game:
                         elif p.id == 'wzry-060' and 'guanchuan' not in p.once_play:
                             bi = next((i for i, c in enumerate(p.hand) if card_cat(c[2]) == 'basic' or (p.level == 2)), None)
                             if bi is not None: cand_slashes.append((bi, (p.hand[bi][0], p.hand[bi][1], '杀'), True))
+                    # 嬴政【王权·万剑归一】：需要【杀】时可以使用军械库中的一张【杀】（无手牌【杀】时启用）
+                    if not cand_slashes and self.yingzheng_decree() == 'wanjian':
+                        arm_i = next((i for i, c in enumerate(self.armory) if is_slash(c[2])), None)
+                        if arm_i is not None:
+                            for e in in_rng:
+                                if not self.can_target(p, e, '杀', sole=True):
+                                    continue
+                                ev = target_value(self, p, e, '杀', est_dmg=1)
+                                if ev > 0:
+                                    consider(ev * 0.9, ('armory_slash', arm_i, e))
                     has_wine = (not p.drunk) and any(c[2] == '酒' for c in p.hand)
                     for si, sc, conv in cand_slashes:
                         for e in in_rng:
@@ -1647,6 +1873,67 @@ class Game:
                                 ev += 1.2
                             if ev > 0:
                                 consider(ev, ('slash', si, sc, e, conv, has_wine and len(e.hand) <= 2))
+
+            # 12) 曹操【争霸】：移去1枚“浴”，视为使用无距离限制的【杀】
+            if p.id == 'wzry-066' and p.awakened and p.marks['浴'] > 0 and 'zhengba' not in p.once_play:
+                for e in enemies:
+                    if self.can_target(p, e, '杀', sole=True):
+                        ev = target_value(self, p, e, '杀', est_dmg=1)
+                        if ev > 0:
+                            consider(ev * 0.95, ('zhengba', e))
+
+            # 13) 孙权【千锋】：弃置所有手牌，选择座次连续的至多三名其他角色（远程→万箭齐发；近战→防具失效+南蛮入侵）
+            if p.id == 'wzry-068' and p.hand and 'qianfeng' not in p.once_play:
+                others_q = [o for o in self.alive_players() if o is not p]
+                n_q = len(others_q)
+                if n_q:
+                    best_q = None
+                    best_q_ev = 0.8
+                    melee_q = p.state.get('sunquan_melee', False)
+                    for length in range(1, min(3, n_q) + 1):
+                        for st_q in range(n_q):
+                            blk = [others_q[(st_q + k) % n_q] for k in range(length)]
+                            if len({t.seat for t in blk}) < length:
+                                continue
+                            ev = -0.55 * len(p.hand)
+                            has_enemy = False
+                            for t in blk:
+                                p_hit = max(0.25, 0.85 - 0.12 * len(t.hand))
+                                if t in enemies:
+                                    has_enemy = True
+                                    ev += p_hit * (2.2 + (2.5 if t.hp == 1 else 0.0)) * get_threat(t.id)
+                                    if melee_q:
+                                        ev += p_hit * 0.8
+                                else:
+                                    ev -= p_hit * (2.8 + (3.5 if t.hp == 1 else 0.0))
+                            if has_enemy and ev > best_q_ev:
+                                best_q_ev = ev
+                                best_q = blk
+                    if best_q is not None:
+                        consider(best_q_ev, ('qianfeng', best_q))
+
+            # 14) 嬴政【至尊】：当前法令为“万剑归一”时，将军械库中的牌当【杀】依次对目标使用
+            if p.id == 'wzry-070' and p.state.get('decree') == 'wanjian' and self.armory and 'zunzhi' not in p.once_play:
+                alive_ord = self.alive_players()
+                for e in enemies:
+                    if not e.alive or e is p:
+                        continue
+                    for direction_z in (1, -1):
+                        ev = 0.0
+                        cur_z = e
+                        steps = 0
+                        while steps < min(len(self.armory), 8) and cur_z is not p and cur_z.alive:
+                            if cur_z in enemies:
+                                ev += target_value(self, p, cur_z, '杀') * 0.55 + 0.5
+                            else:
+                                ev -= target_value(self, p, cur_z, '杀') * 0.65 + 0.8
+                            steps += 1
+                            if cur_z not in alive_ord:
+                                break
+                            cur_z = alive_ord[(alive_ord.index(cur_z) + direction_z) % len(alive_ord)]
+                        ev -= 0.25 * min(len(self.armory), 6)
+                        if ev > 1.2:
+                            consider(ev, ('zunzhi', e, direction_z))
 
             if best_act is None:
                 break
@@ -1739,6 +2026,82 @@ class Game:
             elif kind == 'recast':
                 _, idx = best_act
                 self.discard.append(p.hand.pop(idx)); self.draw(p, 1)
+            elif kind == 'zhengba':
+                _, tgt = best_act
+                if not p.alive or not tgt.alive:
+                    continue
+                p.once_play.add('zhengba')
+                p.marks['浴'] -= 1
+                dealt_zb = self.resolve_slash(p, tgt, ('S', 7, '杀'), counted=False)
+                if dealt_zb and p.alive and p.hp < p.max_hp:
+                    p.hp = min(p.max_hp, p.hp + 1)
+            elif kind == 'qianfeng':
+                _, blk_q = best_act
+                p.once_play.add('qianfeng')
+                hand_cards = p.hand[:]
+                p.hand.clear()
+                for hc in hand_cards:
+                    self.discard_from_hand(p, hc, out_of_discard=True)
+                if not p.state.get('sunquan_melee', False):
+                    for t in blk_q:
+                        if not t.alive:
+                            continue
+                        if self.can_target(p, t, '万箭齐发', sole=False) and not self.try_nullify(p, t):
+                            if not self.pop_card(t, lambda x: x[2] == '闪'):
+                                self.deal_damage(p, t, 1, 'trick', card_name='万箭齐发')
+                else:
+                    saved_armor = []
+                    for t in blk_q:
+                        if t.alive:
+                            saved_armor.append((t, t.armor))
+                            t.armor = None    # 防具失效（简化：持续到本次千锋结算结束）
+                    for t in blk_q:
+                        if not t.alive:
+                            continue
+                        if self.can_target(p, t, '南蛮入侵', sole=False) and not self.try_nullify(p, t):
+                            if not self.pop_card(t, lambda x: is_slash(x[2])):
+                                if self.deal_damage(p, t, 1, 'trick', card_name='南蛮入侵') > 0 and p.alive:
+                                    self.draw(p, 1)
+                    for t, ar in saved_armor:
+                        t.armor = ar
+            elif kind == 'zunzhi':
+                _, tgt_z, direction_z = best_act
+                p.once_play.add('zunzhi')
+                cur_z = tgt_z
+                guard_z = 0
+                while self.armory and cur_z is not p and cur_z.alive and guard_z < 24:
+                    guard_z += 1
+                    cz = self.armory.pop()
+                    self.discard.append(cz)
+                    self.record_card_use(p, cz, converted=True)
+                    p.state.pop('last_slash_dodged', None)
+                    self.resolve_slash(p, cur_z, (cz[0], cz[1], '杀'), counted=False)
+                    dodged_z = p.state.pop('last_slash_dodged', False)
+                    if not dodged_z:
+                        alive_now_z = self.alive_players()
+                        if not alive_now_z:
+                            break
+                        if cur_z in alive_now_z:
+                            iz = alive_now_z.index(cur_z)
+                        else:
+                            pos_z = len(alive_now_z)
+                            for jz, oz in enumerate(alive_now_z):
+                                if oz.seat > cur_z.seat:
+                                    pos_z = jz
+                                    break
+                            iz = pos_z - 1 if direction_z == 1 else pos_z
+                        cur_z = alive_now_z[(iz + direction_z) % len(alive_now_z)]
+            elif kind == 'armory_slash':
+                _, ai_arm, tgt_a = best_act
+                if ai_arm >= len(self.armory) or not tgt_a.alive:
+                    continue
+                sc_a = self.armory.pop(ai_arm)
+                self.discard.append(sc_a)
+                self.record_card_use(p, sc_a)
+                self.resolve_slash(p, tgt_a, sc_a, counted=True)
+                yz_draw = next((o for o in self.alive_players() if o.id == 'wzry-070'), None)
+                if yz_draw is not None and yz_draw is not p and yz_draw.alive:
+                    self.draw(yz_draw, 1)
             elif kind == 'slash':
                 _, idx, sc, tgt, conv, use_wine = best_act
                 if idx >= len(p.hand):
@@ -1769,7 +2132,12 @@ class Game:
                     continue
                 yy_zx = conv[1] if (isinstance(conv, tuple) and conv[0] == 'zhuxing') else None
                 is_conv = bool(conv) and yy_zx is None
-                self.discard.append(sc); self.record_card_use(p, sc, converted=is_conv)
+                # 嬴政【王权·剑为攻】：所有角色使用的非转化【杀】进入弃牌堆前，置于军械库
+                if self.yingzheng_decree() == 'attack' and not is_conv and len(self.armory) < self.armory_cap():
+                    self.armory.append(sc)
+                else:
+                    self.discard.append(sc)
+                self.record_card_use(p, sc, converted=is_conv)
                 unblk = p.state.pop('next_unblockable', False)
                 yy_ign = False
                 yy_bonus = 0
@@ -1995,7 +2363,7 @@ def get_git_dirty():
 
 def main():
     parser = argparse.ArgumentParser(description='SgsEval Pro - 8p Identity Monte Carlo Simulator (Issue #1 unified metric)')
-    parser.add_argument('--generals', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'generals_51.json'))
+    parser.add_argument('--generals', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'generals_56.json'))
     parser.add_argument('--games', type=int, default=24000, help='Total 8p games (>= 24000)')
     parser.add_argument('--seed', type=int, default=20261231, help='Master random seed')
     parser.add_argument('--workers', type=int, default=max(1, min(8, os.cpu_count() or 1)))
